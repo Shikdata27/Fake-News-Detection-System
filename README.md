@@ -70,27 +70,48 @@ The exact dataset composition and preprocessing details should be verified again
 
 ## Quick Start
 
-Create a Python virtual environment:
+Requires Python 3.11 or newer (developed and tested on 3.12). Create a virtual environment:
 
 ```bash
-python -m venv .venv
+python -m venv .venv_fixed
 ```
 
 Activate it on Windows:
 
 ```bash
-.venv\Scripts\activate
+.venv_fixed\Scripts\activate
 ```
 
 Activate it on Linux/macOS:
 
 ```bash
-source .venv/bin/activate
+source .venv_fixed/bin/activate
 ```
 
-Install dependencies according to the repository's supported installation configuration.
+Install the project (editable) with the extras you need:
 
-Run the application using the entry point documented in the project setup.
+```bash
+python -m pip install -e ".[app,embeddings,dev]"
+```
+
+| Extra | Provides |
+|---|---|
+| `app` | Streamlit UI and FastAPI service |
+| `embeddings` | `torch` and `sentence-transformers` for cross-lingual claim retrieval |
+| `legacy` | `PyPDF2` and `plotly` for the deprecated `fake_news_web_app.py` |
+| `research` | `matplotlib`, `torch`, `transformers` for the scripts in `research/` |
+| `dev` | `pytest`, `ruff`, `httpx` |
+
+`scikit-learn` is pinned to 1.8.x on purpose: the legacy `.pkl` models cannot be loaded on 1.10+, and `models/credibility.joblib` cannot predict on 1.6 or older. See the comment in `pyproject.toml`.
+
+Run:
+
+```bash
+streamlit run app/streamlit_app.py                  # web UI
+uvicorn fakenews.service.api:app --port 8000        # API
+streamlit run fake_news_web_app.py                  # legacy UI (needs the "legacy" extra)
+pytest                                              # tests
+```
 
 ## Project Structure
 
