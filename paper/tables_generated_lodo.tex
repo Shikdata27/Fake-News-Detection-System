@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering\small
+\caption{Leave-one-dataset-out (LODO) vs.\ in-dataset AUROC, and expected calibration error (ECE) before/after Platt scaling fitted on a publisher-held-out slice.}\label{tab:lodo}
+\begin{tabular}{llrrrr}
+\toprule
+Lang & Held-out & In-dataset & LODO & ECE raw & ECE Platt \\
+\midrule
+en & isot & 1.000 & 0.898 & 0.142 & 0.094 \\
+en & opensources & 0.969 & 0.704 & 0.269 & 0.211 \\
+en & claimreview & 0.868 & 0.595 & 0.274 & 0.324 \\
+hi & indic\_news & 1.000 & 0.905 & 0.370 & 0.374 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\caption{ISOT audit (same logistic-regression model; last three rows use no machine learning). Duplicates alone leak a fifth of the test set.}\label{tab:audit}
+\begin{tabular}{lrr}
+\toprule
+Protocol / rule & Acc.\ (\%) & Test seen in train (\%) \\
+\midrule
+P0 original (raw, no dedup) & 99.33 & 21.1 \\
+P1 + exact dedup & 99.18 & 0.0 \\
+P2 + drop empty text & 99.12 & 0.0 \\
+P3 + scrub source cues & 98.45 & 0.0 \\
+rule: text contains 'Reuters' & 99.24 & -- \\
+rule: subject in \{politicsNews, worldnews\} & 100.00 & -- \\
+rule: text is non-empty \& has dateline & 99.52 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

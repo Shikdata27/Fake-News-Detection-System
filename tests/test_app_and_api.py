@@ -1,0 +1,89 @@
+"""End-to-end tests of the Streamlit UI and FastAPI service.
+
+They need the built claim index (models/claim_index) and are skipped otherwise, so the unit-test
+suite still runs on a fresh clone / CI without the 80 MB artifacts.
+"""
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(not (ROOT / "models" / "claim_index" / "meta.parquet").exists(),
+                                reason="claim index not built (python -m fakenews.retrieval.index build)")
+
+TAMIL_5G = "5G கோபுரங்கள் கொரோனா வைரஸை பரப்புகின்றன என்று சமூக வலைதளங்களில் தகவல் பரவி வருகிறது."
+NEUTRAL = ("The Reserve Bank of India kept the repo rate unchanged at its latest monetary policy "
+           "meeting, citing inflation and growth projections for the coming quarters.")
+
+
+# ------------------------------------------------------------------ API
+@pytest.fixture(scope="module")
+def client():
+    from fastapi.testclient import TestClient
+
+    from fakenews.service.api import app
+    with TestClient(app) as c:   # runs lifespan -> loads index + model
+        yield c
+
+
+def test_health(client):
+    j = client.get("/health").json()
+    assert j["status"] == "ok" and j["index_size"] > 50_000
+
+
+def test_cross_lingual_match_tamil_to_english_factcheck(client):
+    r = client.post("/v1/verify", json={"text": TAMIL_5G}).json()
+    assert r["language"] == "ta"
+    assert r["assessment"] == "matches_debunked_claim"
+    assert r["evidence"][0]["score"] >= 0.90 and r["evidence"][0]["verdict"] == "false"
+
+
+def test_no_match_never_claims_true(client):
+    r = client.post("/v1/verify", json={"text": NEUTRAL}).json()
+    assert r["assessment"] == "no_fact_check_found"
+    assert "does not mean the content is true" in r["summary"].lower()
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1:8000/x", "http://169.254.169.254/latest",
+                                 "http://localhost/admin", "http://10.0.0.5/"])
+def test_private_urls_are_rejected(client, url):
+    assert client.post("/v1/verify", json={"url": url}).status_code == 422
+
+
+def test_requires_input(client):
+    assert client.post("/v1/verify", json={}).status_code == 422
+    assert client.post("/v1/verify", json={"text": "   "}).status_code == 422
+
+
+# ------------------------------------------------------------------ UI
+def _app():
+    from streamlit.testing.v1 import AppTest
+    return AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=180).run()
+
+
+def test_ui_loads_without_exception():
+    at = _app()
+    assert not at.exception
+    assert at.title[0].value == "Fact-check assistant"
+
+
+def test_ui_example_then_check_shows_debunk_alert():
+    at = _app()
+    at.button(key="btn_ex_ta").click().run()
+    assert at.text_area(key="text_in").value.startswith("5G")
+    at.form_submit_button[0].click().run()
+    assert not at.exception
+    assert at.error, "expected a 'matches a debunked claim' alert"
+
+
+def test_ui_hindi_interface():
+    at = _app()
+    at.segmented_control(key="ui_pick").set_value("hi").run()
+    assert not at.exception
+    assert at.title[0].value == "तथ्य-जाँच सहायक"
+
+
+def test_ui_empty_submit_warns():
+    at = _app()
+    at.form_submit_button[0].click().run()
+    assert at.warning and not at.exception
