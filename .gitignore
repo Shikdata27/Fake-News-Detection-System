@@ -1,0 +1,47 @@
+# Environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Data: raw/processed corpora are rebuilt by `python -m fakenews.data.build`
+/data/raw/
+/data/processed/
+/data/cache/
+/Fake.csv
+/True.csv
+
+# Models & large artifacts (publish via release assets / model hub, not git)
+/models/
+*.pkl
+*.joblib
+*.pt
+*.bin
+*.safetensors
+
+# Experiment outputs: small JSON/CSV metrics ARE tracked (needed to reproduce the paper);
+# large intermediates are not.
+/results/cache/
+/results/*.parquet
+/results/*.npy
+
+# Secrets & local config
+.env
+*.key
+secrets.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+\begin{table}[t]
+\centering\small
+\caption{Transfer matrix, en: AUROC when training on the row dataset and testing on the column dataset (diagonal = in-dataset).}\label{tab:transfer_en}
+\begin{tabular}{lrrr}
+\toprule
+Train \textbackslash{} test & claimreview & isot & opensources \\
+\midrule
+claimreview & 0.824 & 0.568 & 0.560 \\
+isot & 0.622 & 1.000 & 0.709 \\
+opensources & 0.493 & 0.932 & 0.969 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Transfer matrix, hi: AUROC when training on the row dataset and testing on the column dataset (diagonal = in-dataset).}\label{tab:transfer_hi}
+\begin{tabular}{lrr}
+\toprule
+Train \textbackslash{} test & constraint\_hi & indic\_news \\
+\midrule
+constraint\_hi & 0.994 & 0.848 \\
+indic\_news & 0.383 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Random split vs.\ publisher/site-held-out split (AUROC, char $n$-gram TF-IDF + LR).}\label{tab:group}
+\begin{tabular}{lrrr}
+\toprule
+Dataset & Random & Group-held-out & Drop \\
+\midrule
+claimreview & 0.856 & 0.698 & 0.158 \\
+isot & 1.000 & 0.960 & 0.040 \\
+opensources & 0.974 & 0.957 & 0.016 \\
+xfact & 0.798 & 0.509 & 0.288 \\
+\bottomrule
+\end{tabular}
+\end{table}

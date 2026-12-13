@@ -1,0 +1,180 @@
+% Draft v0.1 -- numbers come from results/*.json via research/07_make_tables.py.
+% \todo{...} marks work that is NOT done yet; remove only when the experiment exists.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,graphicx,amsmath,hyperref,xcolor,microtype}
+\graphicspath{{../results/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Beyond Random Splits: Shortcut Learning and Source-Held-Out Evaluation\\
+for Multilingual Misinformation Detection in Indian Languages}
+\author{\textit{Author names and affiliations}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Misinformation detectors are usually reported with accuracy above 95\% on random train/test splits.
+We show that for public benchmarks this number mostly measures dataset construction, not the ability
+to detect false information. On the widely used ISOT news corpus, a one-word rule (``Reuters'') reaches
+99.2\% accuracy and the \texttt{subject} metadata field reaches 100\%; 25.7\% of the fake articles are
+exact duplicates, so 21\% of a random test set is also in the training set. We harmonise eight public
+sources (259k texts, 59 languages, including Hindi, Bengali, Urdu, Marathi, Gujarati, Telugu and Tamil)
+into one schema that records what each dataset's label \emph{means}, and evaluate with
+source-held-out protocols. AUROC falls from 1.00 to 0.71 when a model trained on ISOT is tested on a
+domain-labelled web sample, from 0.80 to 0.51 when fact-checking sites are held out in X-Fact, and
+below chance (0.38) when two Hindi datasets with different label semantics are paired. Platt
+scaling fitted on held-out publishers improves calibration on some targets but worsens it on others.
+Motivated by these results we describe a deployed system that puts retrieval of previously
+fact-checked claims (multilingual E5 over 89k ClaimReview records, 34.6k of them from Indian
+publishers) ahead of a weak style classifier, and show that retrieved verdicts are no better than an
+always-``false'' baseline below cosine similarity 0.90, gain modestly at 0.90, and clearly only at
+$\ge 0.92$, where coverage is 3.7\%.
+We release code, the corpus builder and all evaluation scripts.
+\end{abstract}
+
+\section{Introduction}
+Automatic misinformation detection is typically framed as binary text classification and evaluated
+with random splits of a single dataset. Reported accuracies are very high, yet deployed systems
+disappoint. Two causes are well known in NLP generally: models exploit spurious,
+dataset-specific cues (\emph{shortcut learning}~\cite{geirhos2020shortcut,gururangan2018annotation}),
+and benchmarks are built by collecting ``fake'' and ``real'' items from \emph{different publishers}, so
+that publisher identity is a perfect label proxy. Both are acute in India, where misinformation spreads
+in many languages and through messaging apps, while labelled data is scarce, fragmented across sources
+and, as we show, heterogeneous in what a ``fake'' label means.
+
+\paragraph{Contributions.}
+(1) A quantitative audit of ISOT~\cite{ahmed2017detection} showing how duplicates, publisher strings and
+metadata inflate accuracy (Sec.~\ref{sec:audit}).
+(2) A harmonised, documented multilingual corpus with explicit label semantics, and a builder that
+reproduces it from public sources (Sec.~\ref{sec:corpus}).
+(3) Source-held-out evaluation---random vs.\ publisher-held-out vs.\ leave-one-dataset-out---with
+calibration analysis (Sec.~\ref{sec:exp}).
+(4) An analysis of retrieval of previously fact-checked claims as the primary signal, with a
+baseline-corrected reliability curve (Sec.~\ref{sec:retrieval}), and an open system that follows
+from these findings (Sec.~\ref{sec:system}).
+
+\section{Related work}
+\paragraph{Datasets.} English article-level corpora include ISOT~\cite{ahmed2017detection},
+LIAR~\cite{wang2017liar} (short statements) and FakeNewsNet~\cite{shu2020fakenewsnet}. Multilingual and
+Indic resources include X-Fact~\cite{gupta2021xfact} (claims in 25 languages), FakeCovid~\cite{shahi2020fakecovid},
+BanFakeNews~\cite{hossain2020banfakenews}, the Hindi CONSTRAINT dataset~\cite{bhardwaj2021hostility}
+and an Urdu corpus~\cite{amjad2020urdu}. Large domain-labelled crawls such as FakeNewsCorpus
+(derived from OpenSources) label by publisher.
+\paragraph{Style vs.\ truth.} Linguistic-style detectors~\cite{perezrosas2018automatic,potthast2018stylometric}
+work because publishers differ in style, which is exactly what fails to transfer across publishers.
+\paragraph{Claim matching.} Retrieving previously fact-checked claims is an established
+task~\cite{shaar2020known} and extends beyond English~\cite{kazemi2021claim}; we study how far a verdict
+can be \emph{reused} when the retrieval is cross-lingual.
+\paragraph{Calibration.} Neural and linear classifiers are often miscalibrated~\cite{guo2017calibration};
+Platt scaling~\cite{platt1999probabilistic} assumes calibration data resemble deployment data, which
+shift violates.
+
+\section{Corpus}\label{sec:corpus}
+Table~\ref{tab:corpus} lists the sources (all public; see \texttt{docs/DATASHEET.md}). Every record has
+the same schema: text, binary label (1 = fake/false/misleading), language, country, level
+(article/post/claim), group (publisher or site), and \emph{label semantics}:
+\emph{source} (label inherited from publisher reputation: ISOT, OpenSources), \emph{content}
+(the text itself was judged), or \emph{factcheck} (the text is a fact-checker's write-up debunking
+something; the Indic news set). We de-duplicate within and across sources. ClaimReview ratings are
+free text in dozens of languages; we normalise them to \{false, mixed, true, unknown\} with
+language-aware patterns (82.8\% coverage, unit-tested). OpenSources is a 20\,GB file; we sample it by
+random byte ranges (140 chunks), keep unambiguous types only, and cap 300 articles per domain.
+\input{tables_generated_corpus}
+
+\section{Experiments}\label{sec:exp}
+\paragraph{Models.} To isolate data effects we use simple, reproducible models: character $n$-gram
+($2$--$5$) TF-IDF with logistic regression (script-agnostic, no tokeniser needed for Indic scripts), and
+for the shipped system word$+$char TF-IDF logistic regression with Platt scaling. Transformer results
+are pending (Sec.~\ref{sec:limits}). We report AUROC (insensitive to prevalence), macro-F1, Brier score
+and ECE (15 bins). One fixed seed unless noted.
+
+\subsection{Audit of ISOT}\label{sec:audit}
+\input{tables_generated_audit}
+Table~\ref{tab:audit} shows the same model under progressively stricter protocols. Removing duplicates
+barely changes accuracy because the cues are everywhere: 98.8\% of real articles contain ``Reuters'' in
+the first 120 characters versus 0.05\% of fake ones, so a rule with no learning scores 99.2\%, and the
+\texttt{subject} field scores 100\%. After scrubbing datelines, URLs, handles and image credits and
+removing duplicates, accuracy is still 98.5\%, and the top features are weekday names, ``said
+statement'' and ``spokesman'' (real) versus ``just'', ``isn'' and ``doesn'' (fake): the model separates
+wire-service prose from informal partisan-blog prose. This is a style/outlet classifier, not a
+misinformation detector.
+
+\subsection{Transfer across datasets and across publishers}
+\input{tables_generated_transfer}
+Table~\ref{tab:transfer_en} (English) shows in-dataset AUROC of 1.000 on ISOT but 0.709 when
+tested on the OpenSources sample and 0.622 on English fact-checked claims. A model trained on the
+more diverse OpenSources sample transfers to ISOT (0.932) but not to claims (0.493), i.e.\ chance.
+Table~\ref{tab:group} holds out whole publishers or fact-checking sites inside each dataset: X-Fact
+falls from 0.798 to 0.509 and ClaimReview from 0.856 to 0.698, while the two crawls with many
+domains degrade little. \emph{Hindi} (Table~\ref{tab:transfer_hi}) exposes the label-semantics problem:
+a model trained on the Indic news set (positive = fact-check write-up) scores 0.383 AUROC---below
+chance---on Hindi fake-news posts, whereas the reverse direction gives 0.848, because posts that
+spread claims resemble the language fact-checks quote.
+\begin{figure}[t]\centering
+\includegraphics[width=.48\linewidth]{fig_transfer_en.png}\hfill
+\includegraphics[width=.48\linewidth]{fig_transfer_hi.png}
+\caption{AUROC transfer matrices for English (left) and Hindi (right).}
+\end{figure}
+
+\subsection{Leave-one-dataset-out and calibration}
+\input{tables_generated_lodo}
+Table~\ref{tab:lodo} trains on every other dataset of a language and tests on the held-out one.
+English AUROC is 0.898 on ISOT, 0.704 on OpenSources and 0.595 on ClaimReview claims. Platt scaling
+fitted on a publisher-held-out slice reduces ECE on two targets (0.142$\to$0.094; 0.269$\to$0.211) but
+\emph{increases} it on claims (0.274$\to$0.324). Calibration under shift is therefore not guaranteed by
+recalibrating on other held-out sources; deployed probabilities need an explicit ``uncertain'' band.
+For Hindi only one held-out pair has both classes in sufficient numbers; the claim sets are $>$92\%
+``false'', which prevents a balanced Hindi evaluation---a data gap we return to below.
+
+\subsection{Reusing existing fact-checks}\label{sec:retrieval}
+\input{tables_generated_retrieval}
+We index 89{,}354 ClaimReview records with multilingual E5-small
+(\texttt{intfloat/multilingual-e5-small})~\cite{wang2024me5} and query with X-Fact claims, excluding hits
+from the same site. Table~\ref{tab:retrieval} reports how often the top hit's verdict agrees with the
+label, \emph{next to the accuracy of always answering ``false''}. Below $\tau=0.90$ retrieval is no
+better than the baseline (0.840 vs.\ 0.828 at 0.88); the gain appears at 0.92 (0.991 vs.\ 0.891, 3.7\%
+coverage) and 0.94 (1.000 vs.\ 0.742, 1.8\% coverage). For Hindi and other Indian languages, X-Fact
+labels are almost entirely ``false'' (the always-false baseline is $\approx$1.0), so \emph{this test
+cannot distinguish a good matcher from a constant}; a balanced Indic claim test set is needed.
+\begin{figure}[t]\centering
+\includegraphics[width=.6\linewidth]{fig_retrieval_curve.png}
+\caption{Coverage vs.\ verdict agreement as the similarity threshold varies.}
+\end{figure}
+
+\section{System}\label{sec:system}
+The open-source system (FastAPI service and bilingual English/Hindi web UI) follows from the results:
+(i) \textbf{evidence first}: queries are claim-like clauses (the threshold was calibrated on short
+claims) matched at $\ge 0.90$ cosine; (ii) the \textbf{style classifier is advisory}: it can raise a flag
+but never clear an item, and reports ``uncertain'' between $0.3$ and $0.7$; (iii) \textbf{no
+``real'' verdict}: absent a match the system says no fact-check was found and that this does not imply
+truth; (iv) source reputation uses exact registered-host matching (substring matching lets
+\texttt{bbc.com.evil.site} inherit trust) and URL fetching is guarded against SSRF. A cross-lingual
+example: a Tamil claim about 5G towers retrieves an English BBC debunk at similarity 0.92.
+
+\section{Limitations and threats to validity}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Single seed, simple models.} Differences of a few points are not established. \todo{3+ seeds, bootstrap CIs (\texttt{eval.metrics.bootstrap\_ci} exists).}
+\item \textbf{No transformer results yet.} \todo{Run \texttt{research/06\_finetune\_transformer.py} (MuRIL, XLM-R) on Colab and fill Table~\ref{tab:finetune}.}
+\item \textbf{Indic coverage is uneven}: few verified-\emph{true} items outside Hindi and English, so most Indic cells cannot be evaluated with AUROC. \todo{Annotate a balanced multi-source Indic test set with inter-annotator agreement.}
+\item \textbf{Label noise from normalisation} of free-text ratings and \textbf{language-ID} errors on short claims. \todo{Audit a random sample of 300 normalised ratings.}
+\item \textbf{Fact-check coverage} is incomplete and skewed to events that checkers chose to cover; no-match is not evidence of truth.
+\item \textbf{Retrieval evaluation} uses verdict agreement as a proxy; a human study of ``same claim?'' precision is needed. \todo{Annotate 500 retrieved pairs.}
+\item The Indic news set labels debunk write-ups, not fake articles; we use it only to expose label-semantics effects.
+\end{itemize}
+
+\section{Ethics}
+Verdicts can harm publishers and speakers; we therefore avoid ``real/fake'' outputs for articles, show
+the evidence and its source, and state coverage limits in the interface. All data are public; we do not
+redistribute them. Source lists reflect dataset labels, which can be outdated.
+
+\section{Conclusion}
+Random-split accuracy on public misinformation benchmarks mostly measures how the data were collected.
+Publisher-held-out and cross-dataset evaluation, explicit label semantics and baseline-corrected
+retrieval metrics give a more honest picture and lead to systems that put evidence before
+classification. \todo{Add GPU results and a balanced Indic benchmark before submission.}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

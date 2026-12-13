@@ -1,0 +1,161 @@
+{
+  "isot": {
+    "rows_raw": 44226,
+    "rows": 38613,
+    "dup_removed": 5613,
+    "pct_fake": 0.4512,
+    "langs": {
+      "en": 38613
+    },
+    "level": "article",
+    "semantics": "source",
+    "n_groups": 7,
+    "median_chars": 2219,
+    "countries": {
+      "US": 38613
+    }
+  },
+  "opensources": {
+    "rows_raw": 15144,
+    "rows": 15141,
+    "dup_removed": 3,
+    "pct_fake": 0.5139,
+    "langs": {
+      "en": 15141
+    },
+    "level": "article",
+    "semantics": "source",
+    "n_groups": 188,
+    "median_chars": 2180,
+    "countries": {
+      "NA": 15141
+    }
+  },
+  "indic_news": {
+    "rows_raw": 49426,
+    "rows": 49425,
+    "dup_removed": 1,
+    "pct_fake": 0.6106,
+    "langs": {
+      "hi": 15051,
+      "gu": 14830,
+      "te": 11424,
+      "mr": 8120
+    },
+    "level": "article",
+    "semantics": "factcheck",
+    "n_groups": 4,
+    "median_chars": 2563,
+    "countries": {
+      "IN": 49425
+    }
+  },
+  "banfakenews": {
+    "rows_raw": 61576,
+    "rows": 57860,
+    "dup_removed": 3716,
+    "pct_fake": 0.1615,
+    "langs": {
+      "bn": 57860
+    },
+    "level": "article",
+    "semantics": "content",
+    "n_groups": 1,
+    "median_chars": 1423,
+    "countries": {
+      "BD": 57860
+    }
+  },
+  "constraint_hi": {
+    "rows_raw": 4193,
+    "rows": 4192,
+    "dup_removed": 1,
+    "pct_fake": 0.2727,
+    "langs": {
+      "hi": 4192
+    },
+    "level": "post",
+    "semantics": "content",
+    "n_groups": 1,
+    "median_chars": 151,
+    "countries": {
+      "IN": 4192
+    }
+  },
+  "urdu_fake": {
+    "rows_raw": 900,
+    "rows": 894,
+    "dup_removed": 6,
+    "pct_fake": 0.4463,
+    "langs": {
+      "ur": 894
+    },
+    "level": "article",
+    "semantics": "content",
+    "n_groups": 1,
+    "median_chars": 1222,
+    "countries": {
+      "PK": 894
+    }
+  },
+  "xfact": {
+    "rows_raw": 22123,
+    "rows": 22086,
+    "dup_removed": 37,
+    "pct_fake": 0.6349,
+    "langs": {
+      "pt": 6373,
+      "id": 1839,
+      "ka": 1502,
+      "pl": 1444,
+      "tr": 1406,
+      "ta": 1280,
+      "hi": 1159,
+      "it": 1061,
+      "ar": 893,
+      "es": 779,
+      "sr": 754,
+      "de": 731
+    },
+    "level": "claim",
+    "semantics": "content",
+    "n_groups": 32,
+    "median_chars": 81,
+    "countries": {
+      "NA": 22086
+    }
+  },
+  "claimreview": {
+    "rows_raw": 73862,
+    "rows": 73097,
+    "dup_removed": 765,
+    "pct_fake": 0.9714,
+    "langs": {
+      "en": 30601,
+      "pt": 6438,
+      "te": 4579,
+      "hi": 4461,
+      "es": 4367,
+      "ta": 3933,
+      "fa": 1885,
+      "ar": 1796,
+      "und": 1682,
+      "bn": 1666,
+      "id": 1541,
+      "ml": 1498
+    },
+    "level": "claim",
+    "semantics": "content",
+    "n_groups": 372,
+    "median_chars": 85,
+    "countries": {
+      "NA": 40306,
+      "IN": 32791
+    }
+  },
+  "_global": {
+    "rows": 259442,
+    "cross_dataset_dups_removed": 1866,
+    "langs": 59
+  }
+}

@@ -1,0 +1,11 @@
+[theme]
+primaryColor = "#c2410c"
+baseRadius = "0.5rem"
+showWidgetBorder = true
+
+[server]
+maxUploadSize = 10
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
