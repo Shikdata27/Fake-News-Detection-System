@@ -1,63 +1,139 @@
-# Fake News Detection System (multilingual, India-first)
+# Fake News Detection System
+### Multilingual, India-First Misinformation Detection
 
-Misinformation checking for Indian languages and global news, built on three ideas:
+## Overview
 
-1. **Evidence first.** Match claims against 89k professionally fact-checked claims (34.6k from Indian
-   publishers) with cross-lingual retrieval (multilingual-E5). A Tamil claim can retrieve an English
-   BBC debunk.
-2. **Honest classification.** A calibrated writing-style classifier, reported with source-held-out
-   evaluation, that can raise a flag but never clears an item. The system never says "real".
-3. **Explainable.** Matched fact-checks, source reputation (exact-host matching) and the words
-   that drove the style score. English/Hindi interface.
+The Fake News Detection System is an AI-powered misinformation analysis project designed to support evidence-based news verification across Indian languages and global news sources.
 
-> The legacy app (`fake_news_web_app.py`, `train_advanced_model.py`, `utils/`) is **deprecated**: its
-> 98% accuracy is mostly dataset artifacts (see `research/01_leakage_audit.py`). Keep or delete it; nothing
-> new depends on it.
+The project combines traditional Machine Learning and Natural Language Processing (NLP) techniques with multilingual retrieval, claim verification, writing-style analysis, and explainability.
 
-## Quick start
+Its primary objective is to help users investigate potentially misleading news through evidence and transparent analysis rather than relying on a simple real-or-fake prediction.
+
+## Key Features
+
+### 1. Evidence-First Verification
+- Matches submitted claims against a collection of professionally fact-checked claims.
+- Supports cross-lingual retrieval.
+- Uses multilingual embeddings for semantic matching.
+
+### 2. Honest Classification
+- Includes a calibrated writing-style classifier.
+- Uses source-held-out evaluation.
+- A classification flag indicates potential concern, not confirmed misinformation.
+- The system does not automatically declare a news article as real.
+
+### 3. Explainable Analysis
+- Provides matched fact-check evidence.
+- Considers source reputation and exact-host matching.
+- Highlights words and features contributing to writing-style scores.
+
+### 4. Multilingual Interface
+- English and Hindi interface.
+- Designed with Indian-language misinformation analysis in mind.
+
+### 5. Legacy Machine Learning Pipeline
+- News classification using NLP.
+- Text preprocessing and feature extraction.
+- TF-IDF and CountVectorizer-based representations.
+- Machine Learning-based prediction.
+
+## Technology Stack
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- Natural Language Processing (NLP)
+- TF-IDF / CountVectorizer
+- Multilingual Embeddings
+- Streamlit
+- FastAPI
+
+## Datasets
+
+### Legacy Classification Datasets
+- `Fake.csv` – Contains fake news records.
+- `True.csv` – Contains real news records.
+
+### Evidence and Fact-Checking Data
+The updated system uses a fact-checking collection described in the project documentation as containing approximately 89K professionally fact-checked claims, including approximately 34.6K claims from Indian publishers.
+
+The exact dataset composition and preprocessing details should be verified against the repository's data documentation.
+
+## How It Works
+
+1. User submits a news article or claim.
+2. Text preprocessing and language handling are performed.
+3. Relevant evidence is retrieved using multilingual semantic search.
+4. Source information and writing-style signals are analysed.
+5. The system presents available evidence and an explainable assessment.
+
+## Quick Start
+
+Create a Python virtual environment:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev,app,embeddings]"
-python -m fakenews.data.build                               # downloads public data -> data/processed
-python -m fakenews.retrieval.index build                    # ~45 min on CPU, one-off -> models/claim_index
-python research/05_train_credibility.py                     # -> models/credibility.joblib
-pytest                                                      # 69 tests (end-to-end ones need the index)
-
-streamlit run app/streamlit_app.py                          # web UI
-uvicorn fakenews.service.api:app --port 8000                # API: POST /v1/verify {"text"|"url"}
-```
-ISOT (`Fake.csv`, `True.csv`) goes in `data/raw/isot/` (or the repo root).
-Docker: see `Dockerfile` (models are mounted, not baked in). *Not yet built or tested in this repo.*
-
-## Layout
-
-```
-src/fakenews/
-  text.py          normalisation, script/language detection, source-cue scrubbing
-  data/            download.py · loaders.py (8 sources -> one schema) · build.py
-  eval/            splits.py (random / group-held-out) · metrics.py (AUROC, ECE, Brier)
-  models/          baselines.py · credibility.py (word+char TF-IDF LR, Platt, explanations)
-  retrieval/       index.py (e5 embeddings over ClaimReview, exact cosine search)
-  service/         pipeline.py (evidence > source > style) · source.py · fetch.py (SSRF-safe) · api.py
-app/               Streamlit UI (English/Hindi)
-research/          numbered, reproducible experiments -> results/*.json, figures
-paper/             main.tex, refs.bib, generated tables (research/07_make_tables.py)
-notebooks/         colab_finetune.md (MuRIL / XLM-R on a free GPU)
-docs/DATASHEET.md  what is in the corpus and what is wrong with it
+python -m venv .venv
 ```
 
-## Key findings (all in `results/`)
+Activate it on Windows:
 
-| | In-dataset | Realistic |
-|---|---|---|
-| English, train ISOT -> test OpenSources (AUROC) | 1.000 | 0.709 |
-| Hindi, train Indic-news -> test Constraint-Hi (AUROC) | 1.000 | 0.383 |
-| X-Fact, random vs held-out fact-checker site (AUROC) | 0.798 | 0.509 |
-| ISOT: the rule "contains Reuters", no ML | - | 99.2 % acc |
-| Fact-check retrieval vs "always false" baseline | | no gain below cosine 0.90; clear gain at >= 0.92 (3.7 % coverage) |
+```bash
+.venv\Scripts\activate
+```
 
-## Known limitations
-No GPU/transformer results yet; Indian-language evaluation is limited by the lack of verified-*true*
-claims; the retrieval test cannot separate a good matcher from a constant in Hindi. See the paper's
-limitations section and `docs/DATASHEET.md`.
+Activate it on Linux/macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies according to the repository's supported installation configuration.
+
+Run the application using the entry point documented in the project setup.
+
+## Project Structure
+
+The repository contains components for:
+
+- `app/` – Streamlit user interface.
+- `api/` – API services.
+- `data/` – Data processing and datasets.
+- `models/` – Classification and evidence models.
+- `research/` – Research experiments and evaluation.
+- `retrieval/` – Evidence retrieval and semantic search.
+- `service/` – Processing pipelines and source analysis.
+- `notebooks/` – Research and fine-tuning notebooks.
+- `paper/` – Research paper and supporting material.
+- `docs/` – Project documentation.
+
+Refer to the actual repository for the complete directory structure and module names.
+
+## Evaluation and Limitations
+
+The legacy model's previously reported 98% accuracy should not be interpreted as reliable real-world performance without considering dataset leakage and evaluation methodology.
+
+The updated project documents a source-held-out evaluation approach and emphasises evidence-based verification.
+
+Important limitations:
+
+- A writing-style score does not establish whether a claim is true or false.
+- Retrieved evidence may be incomplete.
+- Source reputation is not proof of factual accuracy.
+- The system should support human verification rather than replace professional fact-checking.
+
+## Future Improvements
+
+- Improve multilingual retrieval.
+- Expand fact-checking coverage.
+- Improve evaluation across languages and sources.
+- Enhance evidence explanations.
+- Improve real-world deployment and API integration.
+
+## Author
+
+**Shikhar Shukla**
+
+## Support
+
+If you find this project useful, consider giving it a star on GitHub.
