@@ -11,7 +11,7 @@ WORKDIR /app
 
 RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu torch==2.* \
  && pip install "sentence-transformers>=3" "fastapi>=0.110" "uvicorn>=0.29" "streamlit>=1.57" \
-    trafilatura pypdf langdetect scikit-learn pandas pyarrow joblib requests huggingface_hub
+    trafilatura pypdf langdetect "scikit-learn>=1.8,<1.9" pandas pyarrow joblib requests huggingface_hub
 
 COPY pyproject.toml README.md ./
 COPY src ./src
