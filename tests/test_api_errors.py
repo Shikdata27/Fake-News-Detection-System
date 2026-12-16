@@ -15,14 +15,16 @@ def client(monkeypatch):
 
 def test_health_reports_validator(client):
     j = client.get("/health").json()
-    assert j["status"] == "ok" and j["validator_loaded"] is True
+    assert j["status"] == "ok" and j["components"]["validator"]["ready"] is True
 
 
 @pytest.mark.parametrize("body", [
     {}, {"text": "   "}, {"text": "x" * 20_001}, {"url": "x" * 2049}, {"text": 5}, {"url": ["a"]},
 ])
 def test_bad_requests_get_422(client, body):
-    assert client.post("/v1/verify", json=body).status_code == 422
+    r = client.post("/v1/verify", json=body)
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] in ("invalid_request", "input_too_long")
 
 
 def test_malformed_json_gets_422(client):
@@ -36,7 +38,8 @@ def test_malformed_json_gets_422(client):
 ])
 def test_refused_urls_get_422_with_a_reason(client, url):
     r = client.post("/v1/verify", json={"url": url})
-    assert r.status_code == 422 and isinstance(r.json()["detail"], str) and r.json()["detail"]
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "url_not_allowed" and r.json()["error"]["message"]
 
 
 def test_wrong_method_and_path(client):
@@ -52,5 +55,5 @@ def test_rate_limit_returns_429(client, monkeypatch):
 
 def test_response_carries_stance_and_no_unconfirmed_verdict(client):
     j = client.post("/v1/verify", json={"text": "Some statement about a claim."}).json()
-    assert j["assessment"] == "inconclusive"
-    assert j["evidence"][0]["stance"] == "related"
+    assert (j["verdict"], j["reason"]) == ("none", "not_confirmed")
+    assert j["evidence"][0]["match"] == "related_topic"

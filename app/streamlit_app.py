@@ -13,6 +13,7 @@ import re
 import streamlit as st
 
 from fakenews.service.fetch import FetchError, fetch_article
+from fakenews.service.pdf import PdfError, extract_pdf
 from fakenews.service.pipeline import Verifier
 
 MAX_CHARS = 20_000
@@ -206,12 +207,8 @@ def md_escape(value: str) -> str:
 
 @st.cache_data(show_spinner=False)
 def read_pdf(data: bytes) -> str:
-    from io import BytesIO
-
-    from pypdf import PdfReader
-
-    reader = PdfReader(BytesIO(data))
-    return " ".join((p.extract_text() or "") for p in reader.pages[:30])[:MAX_CHARS]
+    # the API's reader, so the same file gives the same result; uploads here have no 5 MB cap
+    return extract_pdf(data, max_bytes=None)[0]
 
 
 st.session_state.setdefault("ui", "en")
@@ -263,11 +260,11 @@ if submitted:
                 art = fetch_article(url_val.strip())
                 text, title, url = art.text[:MAX_CHARS], art.title, art.url
         elif pdf_val is not None:
-            text = read_pdf(pdf_val.getvalue()).strip()
-            if len(text) < 40:
-                err = t["pdf_fail"]
+            text = read_pdf(pdf_val.getvalue())
     except FetchError as e:
         err = f"{t['fetch_fail']}: {e}"
+    except PdfError:
+        err = t["pdf_fail"]
     if err:
         st.error(err, title=t["check"])
         st.session_state["result"] = None
