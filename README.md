@@ -15,6 +15,8 @@ Its primary objective is to help users investigate potentially misleading news t
 - Matches submitted claims against a collection of professionally fact-checked claims.
 - Supports cross-lingual retrieval.
 - Uses multilingual embeddings for semantic matching.
+- Similarity only finds candidates. A multilingual NLI model must confirm that your text says the same thing before a verdict is shown; otherwise the result is *inconclusive*.
+- The NLI model (`MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, about 550 MB) is downloaded from Hugging Face on first start.
 
 ### 2. Honest Classification
 - Includes a calibrated writing-style classifier.
@@ -97,7 +99,7 @@ python -m pip install -e ".[app,embeddings,dev]"
 | Extra | Provides |
 |---|---|
 | `app` | Streamlit UI and FastAPI service |
-| `embeddings` | `torch` and `sentence-transformers` for cross-lingual claim retrieval |
+| `embeddings` | `torch`, `sentence-transformers` and `transformers` for claim retrieval and validation |
 | `legacy` | `PyPDF2` and `plotly` for the deprecated `fake_news_web_app.py` |
 | `research` | `matplotlib`, `torch`, `transformers` for the scripts in `research/` |
 | `dev` | `pytest`, `ruff`, `httpx` |
@@ -140,6 +142,7 @@ Important limitations:
 
 - A writing-style score does not establish whether a claim is true or false.
 - Retrieved evidence may be incomplete.
+- Automated matching can be wrong in both directions, more often when the fact-check is in a language the NLI model was not trained on (for example Punjabi or Telugu). Measured results: `results/trust_eval_after.json`.
 - Source reputation is not proof of factual accuracy.
 - The system should support human verification rather than replace professional fact-checking.
 

@@ -2,15 +2,20 @@
 # AI NEWS VERIFICATION TERMINAL - FINAL VERSION
 # ============================================
 
-import streamlit as st
 import pickle
-import requests
-from bs4 import BeautifulSoup
-import plotly.graph_objects as go
-import PyPDF2
 
+import PyPDF2
+import streamlit as st
+from utils.model_helper import explain_prediction
 from utils.source_checker import get_source_score
-from utils.explainer import explain_prediction
+
+from fakenews.service.fetch import FetchError, fetch_article
+from fakenews.text import detect_lang
+
+# The model below was trained on 2015-2018 English articles. Under these limits it cannot say
+# anything useful, so the app answers "inconclusive" instead of picking a side.
+MIN_KNOWN_TERMS = 20
+MIN_MARGIN = 0.5
 
 
 # SESSION STATE INIT (ADD THIS BELOW IMPORTS)
@@ -90,7 +95,9 @@ st.markdown("""
 
 st.markdown('<div class="title">🛰 AI News Verification Terminal</div>', unsafe_allow_html=True)
 
-st.markdown('<div class="subtitle">Real-time Fake News Detection System</div>', unsafe_allow_html=True)
+st.markdown('<div class="subtitle">Legacy writing-style demo (deprecated)</div>', unsafe_allow_html=True)
+st.warning("This old model compares writing style only. It does not check facts and must not be "
+           "used to decide whether a story is true. Use app/streamlit_app.py for fact-check matching.")
 
 st.write("")
 
@@ -141,40 +148,33 @@ with col2:
 if st.button("Fetch URL", key="fetch_url"):
 
     try:
-
-        page = requests.get(url)
-
-        soup = BeautifulSoup(page.text, "html.parser")
-
-        paragraphs = soup.find_all("p")
-
-        text = ""
-
-        for p in paragraphs:
-            text += p.get_text()
+        article = fetch_article(url)   # blocks internal addresses, checks redirects and status
+    except FetchError as e:
+        st.session_state.news_text = ""
+        st.error(f"❌ Failed to load URL: {e}")
+    else:
+        text = article.text
 
         # SAVE INTO SESSION STATE
         st.session_state.news_text = text
 
-        # ADD THIS
-        source_score = get_source_score(url)
+        source_score = get_source_score(article.url)
 
         if source_score >= 90:
             trust_label = "Highly Trusted Source"
         elif source_score >= 70:
             trust_label = "Moderately Trusted Source"
         else:
-            trust_label = "Low Trust Source"
+            trust_label = "Unknown or low trust source"
 
-        st.info(f"Source Trust Score: {source_score}% ({trust_label})")
+        st.info(f"Publisher reputation: {source_score}/100 ({trust_label}). "
+                "This says nothing about this particular article.")
 
         st.success("URL content loaded successfully")
 
         # Preview text
         st.text_area("Preview", text[:500], height=150)
 
-    except:
-        st.error("❌ Failed to load URL")
 
 
 # ============================================
@@ -187,16 +187,18 @@ with col3:
 
     pdf = st.file_uploader("", type="pdf")
 
-    if pdf is not None:
+    # load a PDF once, when it is new: re-reading it on every rerun overwrote typed or URL text
+    if pdf is not None and st.session_state.get("pdf_id") != pdf.file_id:
 
         reader = PyPDF2.PdfReader(pdf)
 
         text = ""
 
         for page in reader.pages:
-            text += page.extract_text()
+            text += page.extract_text() or ""
 
         st.session_state.news_text = text
+        st.session_state.pdf_id = pdf.file_id
 
         st.success("PDF content loaded successfully")
 
@@ -222,70 +224,31 @@ if analyze and st.session_state.news_text != "":
 
     prediction = model.predict(vector)[0]
 
-    score = model.decision_function(vector)[0]
+    score = float(model.decision_function(vector)[0])
 
-    confidence = abs(score)
+    reasons_inconclusive = []
+    if detect_lang(text[:800]) != "en":
+        reasons_inconclusive.append("the text is not recognised as English")
+    if vector.nnz < MIN_KNOWN_TERMS:
+        reasons_inconclusive.append(f"only {vector.nnz} terms are known to the model")
+    if abs(score) < MIN_MARGIN:
+        reasons_inconclusive.append("the model is close to its decision boundary")
 
-    # normalize confidence to percentage
-    confidence = min(confidence * 10, 99.99)
+    st.markdown("### 🧠 Result")
 
-    # AI EXPLANATION ENGINE
-    from utils.model_helper import explain_prediction
+    if reasons_inconclusive:
+        st.warning("Inconclusive: " + "; ".join(reasons_inconclusive) + ".")
+    else:
+        side = "FAKE" if prediction == 0 else "REAL"
+        st.info(f"Writing style is closer to the articles labelled **{side}** in the old training "
+                "data. This is not a fact check.")
+        st.caption(f"Model margin {score:+.2f} (a distance from the decision boundary, "
+                   "not a probability or a confidence percentage).")
 
-    reasons = explain_prediction(text, vectorizer, model)
+        st.markdown("### 🔤 Text features (not evidence)")
 
-    st.markdown("### 🧠 AI Explanation")
-
-    for reason in reasons:
-        st.write("•", reason)
-
-    col_result, col_chart = st.columns(2)
-
-    # RESULT CARD
-    with col_result:
-
-        if prediction == 0:
-
-            st.markdown(
-                f'<div class="fake">❌ FAKE NEWS DETECTED<br>Confidence: {confidence:.2f}%</div>',
-                unsafe_allow_html=True
-            )
-
-        else:
-
-            st.markdown(
-                f'<div class="real">✅ REAL NEWS DETECTED<br>Confidence: {confidence:.2f}%</div>',
-                unsafe_allow_html=True
-            )
-
-    # CONFIDENCE CHART
-    with col_chart:
-
-        if prediction == 0:
-            fake_prob = confidence
-            real_prob = 100 - confidence
-        else:
-            real_prob = confidence
-            fake_prob = 100 - confidence
-
-        fig = go.Figure(data=[
-
-            go.Bar(
-                x=["Fake", "Real"],
-                y=[fake_prob, real_prob],
-                text=[f"{fake_prob:.2f}%", f"{real_prob:.2f}%"],
-                textposition="auto"
-            )
-
-        ])
-
-        fig.update_layout(
-            title="AI Confidence Analysis",
-            template="plotly_dark",
-            height=400
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
+        for reason in explain_prediction(text, vectorizer, model):
+            st.write("•", reason)
 
 elif analyze and st.session_state.news_text == "":
 
@@ -299,12 +262,12 @@ elif analyze and st.session_state.news_text == "":
 st.write("")
 st.write("")
 
-m1, m2, m3, m4 = st.columns(4)
+m1, m2 = st.columns(2)
 
-m1.metric("Model", "Logistic Regression")
+m1.metric("Model", "Passive-Aggressive")
 m2.metric("Vectorizer", "TF-IDF")
-m3.metric("Accuracy", "98.2%")
-m4.metric("Latency", "<200ms")
+st.caption("No accuracy figure is shown: the test score on the original data was inflated by "
+           "publisher datelines and duplicate articles (see research/01_leakage_audit.py).")
 
 
 # ============================================
@@ -314,4 +277,4 @@ m4.metric("Latency", "<200ms")
 st.write("")
 st.write("")
 
-st.caption("AI News Verification Terminal • 2026 • Production Ready System")
+st.caption("AI News Verification Terminal • legacy demo")
