@@ -59,9 +59,12 @@ def _rate_limit(request: Request) -> None:
 @app.get("/health")
 def health():
     v: Verifier = _state["verifier"]
-    return {"status": "ok", "version": __version__, "index_size": int(len(v.index.meta)),
-            "classifier_loaded": v.model is not None,
-            "validator_loaded": v.scorer.available}
+    loaded = v.scorer.available
+    healthy = loaded and getattr(v.scorer, "healthy", True) and len(v.index.meta) > 0
+    # still HTTP 200: the service answers, but "degraded" means it cannot give verdicts
+    return {"status": "ok" if healthy else "degraded", "version": __version__,
+            "index_size": int(len(v.index.meta)), "classifier_loaded": v.model is not None,
+            "validator_loaded": loaded}
 
 
 @app.post("/v1/verify")

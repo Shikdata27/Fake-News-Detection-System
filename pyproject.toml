@@ -22,7 +22,9 @@ dependencies = [
   "pyarrow>=15",
   "joblib>=1.3",
   "requests>=2.31",
-  "urllib3>=2.2",    # fetch.py needs HTTPResponse.read1 (absent in 2.0/2.1) and pins the checked IP
+  # Used directly by fetch.py (read1, pinned-IP connections). 2.8.1 is the first release with fixes for
+  # the published decompression and chunked-encoding advisories (e.g. GHSA-8qhf-47q9-4g2j).
+  "urllib3>=2.8.1",
   "certifi",
   "huggingface_hub>=0.23",
   "langdetect>=1.0.9",

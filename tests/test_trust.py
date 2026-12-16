@@ -9,17 +9,20 @@ HINDI = "गर्म पानी पीने से कोरोना वा
 
 
 def test_similarity_alone_never_debunks():
-    res = verifier([hit(CLAIM, score=0.99)], FakeScorer()).verify(USER)
+    res = verifier([hit(CLAIM, score=0.99)], FakeScorer()).verify("Hot water and the coronavirus, a note.")
     assert res.assessment == "inconclusive"
     assert [e.stance for e in res.evidence] == ["related"]
     assert "does not mean" in res.summary.lower()
 
 
-@pytest.mark.parametrize("text", [USER, HINDI])
-def test_agreement_gives_debunked_in_english_and_hindi(text):
+@pytest.mark.parametrize("text,assessment,stance", [
+    (USER, "matches_debunked_claim", "same"),
+    (HINDI, "inconclusive", "possible"),   # another language: the model agrees, wording cannot
+])
+def test_agreement_in_english_and_hindi(text, assessment, stance):
     res = verifier([hit(CLAIM)], FakeScorer((text[:10], CLAIM, 0.97, 0.01))).verify(text)
-    assert res.assessment == "matches_debunked_claim"
-    assert res.evidence[0].stance == "same" and res.evidence[0].entailment == 0.97
+    assert res.assessment == assessment
+    assert res.evidence[0].stance == stance and res.evidence[0].entailment == 0.97
     assert "similarity" not in res.summary.lower()    # similarity is not a confidence
 
 
@@ -60,7 +63,7 @@ def test_fails_closed_without_validation_model():
 
 def test_true_rated_and_disagreeing_and_partial_ratings():
     agree = (USER[:10], CLAIM, 0.95, 0.01)
-    other = "Hot water destroys the coronavirus"
+    other = CLAIM + "!"      # a second fact-check of the same wording
     agree2 = (USER[:10], other, 0.95, 0.01)
 
     res = verifier([hit(CLAIM, "true")], FakeScorer(agree)).verify(USER)

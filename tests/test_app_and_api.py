@@ -34,8 +34,10 @@ def test_health(client):
 def test_cross_lingual_match_tamil_to_english_factcheck(client):
     r = client.post("/v1/verify", json={"text": TAMIL_5G}).json()
     assert r["language"] == "ta"
-    assert r["assessment"] == "matches_debunked_claim"
-    assert r["evidence"][0]["score"] >= 0.90 and r["evidence"][0]["verdict"] == "false"
+    # found across languages, but identity cannot be established, so no verdict
+    assert r["assessment"] == "inconclusive" and r["reason"] == "possible_match"
+    top = r["evidence"][0]
+    assert top["stance"] == "possible" and top["score"] >= 0.90 and top["verdict"] == "false"
 
 
 def test_no_match_never_claims_true(client):
@@ -67,13 +69,35 @@ def test_ui_loads_without_exception():
     assert at.title[0].value == "Fact-check assistant"
 
 
-def test_ui_example_then_check_shows_debunk_alert():
+def test_ui_example_then_check_shows_possible_match():
     at = _app()
     at.button(key="btn_ex_ta").click().run()
     assert at.text_area(key="text_in").value.startswith("5G")
     at.form_submit_button[0].click().run()
     assert not at.exception
-    assert at.error, "expected a 'matches a debunked claim' alert"
+    assert not at.error, "a cross-language match must not be shown as a verdict"
+    assert any("could not be established" in i.value for i in at.info)
+
+
+@pytest.mark.parametrize("text,alert", [
+    ("5G technology is spreading coronavirus", "error"),
+    ("5G technology is spreading coronavirus. This is false.", "info"),
+])
+def test_ui_verdict_only_for_matching_wording_without_denial(text, alert):
+    at = _app()
+    at.text_area(key="text_in").set_value(text)
+    at.form_submit_button[0].click().run()
+    assert not at.exception
+    assert bool(at.error) == (alert == "error")
+
+
+def test_ui_hindi_denial_message():
+    at = _app()
+    at.segmented_control(key="ui_pick").set_value("hi").run()
+    at.text_area(key="text_in").set_value("चिकन खाने से होता है कोरोना वायरस। यह झूठ है।")
+    at.form_submit_button[0].click().run()
+    assert not at.exception and not at.error
+    assert any("कोई निर्णय लागू नहीं" in i.value for i in at.info)
 
 
 def test_ui_hindi_interface():
@@ -106,7 +130,13 @@ def test_previously_false_debunks_stay_fixed(client, text):
     "Drinking hot water every 15 minutes kills the coronavirus.",
     "गर्म पानी पीने से कोरोना वायरस मर जाता है।",
 ])
-def test_false_claims_are_still_caught(client, text):
+def test_false_claims_are_still_surfaced(client, text):
     r = client.post("/v1/verify", json={"text": text}).json()
+    assert r["reason"] == "possible_match"
+    assert r["evidence"][0]["stance"] == "possible" and r["evidence"][0]["verdict"] == "false"
+
+
+def test_a_pasted_claim_gets_the_new_verdict_wording(client):
+    r = client.post("/v1/verify", json={"text": "5G technology is spreading coronavirus"}).json()
     assert r["assessment"] == "matches_debunked_claim"
-    assert r["evidence"][0]["stance"] == "same"
+    assert r["summary"].startswith("A fact-check of this claim rated it false")
