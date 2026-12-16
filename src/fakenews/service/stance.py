@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from dataclasses import dataclass
 
 MODEL_NAME = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"   # MIT licence
@@ -26,6 +27,7 @@ MODEL_REVISION = "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c"
 T_ENTAIL = 0.50
 T_CONTRA = 0.50
 MAX_TOKENS = 192
+RETRY_SECONDS = 60    # after a failed load, wait this long before trying again
 
 log = logging.getLogger(__name__)
 
@@ -43,30 +45,41 @@ class NliScorer:
     def __init__(self, model_name: str = MODEL_NAME, revision: str | None = MODEL_REVISION):
         self.model_name, self.revision = model_name, revision
         self._tok = self._model = None
-        self._failed = False
+        self._failed_at: float | None = None
+        self._score_error = False
         self._lock = threading.Lock()   # fast tokenizers are not safe under concurrent use
 
     def _load(self) -> bool:
-        if self._model is None and not self._failed:
+        waiting = (self._failed_at is not None
+                   and time.monotonic() - self._failed_at < RETRY_SECONDS)
+        if self._model is None and not waiting:
             try:
                 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
                 self._tok = AutoTokenizer.from_pretrained(self.model_name, revision=self.revision)
                 model = AutoModelForSequenceClassification.from_pretrained(
                     self.model_name, revision=self.revision)
-                # weights ship as float16, which is ~10x slower on CPU
-                self._model = model.float().eval()
                 labels = {v.lower(): int(k) for k, v in model.config.id2label.items()}
                 self._e, self._c = labels["entailment"], labels["contradiction"]
+                # weights ship as float16, which is ~10x slower on CPU
+                self._model = model.float().eval()   # assigned last: it marks "loaded"
+                self._failed_at = None
             except Exception:   # missing extra, no network, corrupt cache: fail closed
                 log.exception("Could not load the NLI model %s", self.model_name)
-                self._failed, self._model = True, None
+                self._failed_at = time.monotonic()
         return self._model is not None
 
     @property
     def available(self) -> bool:
+        if self._model is not None:   # no lock: a long scoring run must not block health checks
+            return True
         with self._lock:
             return self._load()
+
+    @property
+    def healthy(self) -> bool:
+        """Loaded, and the latest scoring run did not fail."""
+        return self.available and not self._score_error
 
     def score(self, pairs: list[tuple[str, str]]) -> list[tuple[float, float]]:
         """`pairs` are (premise, hypothesis)."""
@@ -76,23 +89,37 @@ class NliScorer:
         with self._lock:
             if not self._load():
                 raise RuntimeError("NLI model not available")
-            for i in range(0, len(pairs), 16):
-                premises, hypotheses = zip(*pairs[i:i + 16])
-                enc = self._tok(list(premises), list(hypotheses), truncation=True,
-                                max_length=MAX_TOKENS, padding=True, return_tensors="pt")
-                with torch.inference_mode():
-                    probs = self._model(**enc).logits.softmax(-1)
-                out.extend((float(p[self._e]), float(p[self._c])) for p in probs)
+            try:
+                for i in range(0, len(pairs), 16):
+                    premises, hypotheses = zip(*pairs[i:i + 16])
+                    enc = self._tok(list(premises), list(hypotheses), truncation=True,
+                                    max_length=MAX_TOKENS, padding=True, return_tensors="pt")
+                    with torch.inference_mode():
+                        probs = self._model(**enc).logits.softmax(-1)
+                    out.extend((float(p[self._e]), float(p[self._c])) for p in probs)
+            except Exception:
+                self._score_error = True
+                raise
+            self._score_error = False
         return out
 
 
 def judge(scorer, sentences: list[str], candidates: list[tuple[str, list[str]]]) -> list[Stance]:
-    """Classify each candidate `(claim, snippets_that_retrieved_it)` against the user's sentences."""
+    """Classify each candidate `(claim, snippets_that_retrieved_it)` against the user's sentences.
+
+    Fails closed: if the model cannot be loaded or scoring raises, every candidate is "unverified".
+    """
     if not candidates:
         return []
-    if not scorer.available:
-        return [Stance("unverified") for _ in candidates]
+    try:
+        if scorer.available:
+            return _judge(scorer, sentences, candidates)
+    except Exception:
+        log.exception("NLI scoring failed")
+    return [Stance("unverified") for _ in candidates]
 
+
+def _judge(scorer, sentences: list[str], candidates: list[tuple[str, list[str]]]) -> list[Stance]:
     premises = [list(dict.fromkeys([*snippets, *sentences])) for _, snippets in candidates]
     pairs = [(p, claim) for (claim, _), group in zip(candidates, premises) for p in group]
     scores = iter(scorer.score(pairs))

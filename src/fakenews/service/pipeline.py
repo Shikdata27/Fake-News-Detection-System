@@ -1,8 +1,10 @@
 """Verification pipeline: evidence (retrieval + validation) > source reputation > classifier signal.
 
 Principles, each backed by an experiment in research/:
-  * Similarity only *finds* candidate fact-checks. A verdict is asserted only after the NLI step
-    in stance.py confirms that the user's text says the same thing as the checked claim.
+  * Similarity only *finds* candidate fact-checks, and the NLI step in stance.py only says whether
+    they *seem* to agree. A verdict is asserted only when the user's wording matches the checked
+    claim (claim_match.py), nothing in the text disputes it, and the model sees no contradiction.
+    Everything else the model accepts is shown as a "possibly related" fact-check.
   * Validated fact-checks are the strongest signal; the classifier is a weak, calibrated hint
     (about 0.70 AUROC on unseen publishers) and can only ever *raise a flag*, never clear an item.
   * "No fact-check found" is not "true". The system never outputs a "real news" verdict.
@@ -18,8 +20,9 @@ import joblib
 
 from fakenews.config import MODELS
 from fakenews.retrieval.index import INDEX_DIR, ClaimIndex
+from fakenews.service.claim_match import disputes, identical_part
 from fakenews.service.source import SourceInfo, score_source
-from fakenews.service.stance import NliScorer, judge
+from fakenews.service.stance import T_CONTRA, NliScorer, judge
 from fakenews.text import detect_lang, normalize
 
 # Thresholds on e5 cosine similarity. They select *candidates* and say nothing about agreement:
@@ -40,17 +43,56 @@ STYLE_REASONS = {
     "style_unrecognised_text": "No style analysis: too many words are unknown to the model.",
 }
 
-_SENT = re.compile(r"(?<=[.!?।॥])\s+|\n+")
+# Hindi text often has no space after the danda.
+_SENT = re.compile(r"(?<=[।॥])\s*|(?<=[.!?])\s+")
+MIN_WORDS = 3         # shorter fragments carry no checkable claim
+MAX_SENTENCE = 400    # longer sentences are cut into overlapping windows
+WINDOW, OVERLAP = 300, 100
 
-
+# Devanagari letters and vowel signs, without the danda. \b cannot be used: it sees a boundary
+# before a vowel sign, so "कि" would also match inside किसान.
+_DEVA = "\u0900-\u0963\u0966-\u097f"
 _CLAUSE = re.compile(r"[,;:—–]|\baccording to\b|\bclaims? that\b|\bsaid that\b|\bthat\b"
-                     r"|कि|दावा", re.I)
+                     rf"|(?<![{_DEVA}])(?:कि|दावा)(?![{_DEVA}])", re.I)
 MAX_QUERIES = 16
 
 
+def split_sentences(text: str) -> list[str]:
+    """Every sentence of `text`; line breaks also end a sentence."""
+    return [s.strip() for line in str(text or "").split("\n")
+            for s in _SENT.split(normalize(line)) if s.strip()]
+
+
+def _windows(sentence: str, max_n: int) -> list[str]:
+    """Cut a very long sentence into overlapping pieces on word boundaries, keeping its end."""
+    words = [w[i:i + WINDOW] for w in sentence.split() for i in range(0, len(w), WINDOW)]
+    out, start = [], 0
+    while start < len(words):
+        end, size = start, 0
+        while end < len(words) and size + len(words[end]) <= WINDOW:
+            size += len(words[end]) + 1
+            end += 1
+        out.append(" ".join(words[start:end]))
+        if end == len(words):
+            break
+        back, size = end, 0
+        while back - 1 > start and size < OVERLAP:
+            back -= 1
+            size += len(words[back]) + 1
+        start = back
+    if len(out) > max_n:   # spread the picks, always keeping the first and the last piece
+        out = [out[round(i * (len(out) - 1) / (max_n - 1))] for i in range(max_n)]
+    return out
+
+
 def split_claims(text: str, title: str = "", max_n: int = MAX_CLAIMS) -> list[str]:
-    """Candidate check-worthy snippets: the title plus the longest declarative sentences."""
-    sents = [s.strip() for s in _SENT.split(normalize(text)) if 25 <= len(s.strip()) <= 400]
+    """Candidate check-worthy snippets: the title plus the longest sentences."""
+    sents = []
+    for s in split_sentences(text):
+        if len(s) > MAX_SENTENCE:
+            sents.extend(_windows(s, max_n))
+        elif len(s.split()) >= MIN_WORDS:
+            sents.append(s)
     # prefer early, substantive sentences (leads carry the claim)
     scored = sorted(enumerate(sents), key=lambda kv: -(min(len(kv[1]), 200) - 0.5 * kv[0]))
     picked = [s for _, s in sorted(scored[:max_n], key=lambda kv: kv[0])]
@@ -92,7 +134,7 @@ class Evidence:
     lang: str
     date: str
     strength: str  # strong | match  (similarity band only)
-    stance: str = "unverified"   # same | opposite | unclear | related | unverified
+    stance: str = "unverified"   # same | possible | opposite | unclear | related | unverified
     entailment: float | None = None      # NLI model scores, not probabilities of truth
     contradiction: float | None = None
 
@@ -107,6 +149,7 @@ class Result:
     classifier: dict | None = None
     caveats: list[str] = field(default_factory=list)
     caveat_codes: list[str] = field(default_factory=list)
+    reason: str | None = None   # why the assessment is "inconclusive"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -116,36 +159,64 @@ def _quote(e: Evidence) -> str:
     return f"{e.publisher} (rated '{e.rating}'): “{e.claim[:140]}”"
 
 
-def assess_evidence(ev: list[Evidence]) -> tuple[str, str]:
-    """Map validated evidence to (assessment, summary). Only stance == "same" supports a verdict."""
+def assess_evidence(ev: list[Evidence], dispute: str | None = None) -> tuple[str, str, str | None]:
+    """Map validated evidence to (assessment, summary, reason).
+
+    Only stance == "same" (matching wording) supports a verdict. `dispute` withholds it:
+    "denial_detected" (denial words) or "conflicting_text" (the model sees a contradiction
+    elsewhere in the text, which it also does for some unrelated lines).
+    """
+    if any(e.stance == "unverified" for e in ev):
+        return ("inconclusive",
+                "Fact-checks on a similar topic were found, but the validation model is not "
+                "available, so they could not be compared with your text.",
+                "validator_unavailable")
+    if dispute == "conflicting_text":
+        return ("inconclusive",
+                "Your text contains the wording of a fact-checked claim, but another part of it "
+                "may dispute that claim, so no verdict is applied. Read the fact-check below.",
+                dispute)
+    if dispute:
+        return ("inconclusive",
+                "Your text appears to deny or dispute a claim, so no verdict is applied to it. "
+                "Read the fact-checks below to see what each one checked.",
+                dispute)
     same = [e for e in ev if e.stance == "same"]
     false_ev = [e for e in same if e.verdict == "false"]
     true_ev = [e for e in same if e.verdict == "true"]
     if false_ev and true_ev:
-        return "mixed_evidence", "Fact-checks disagree about this claim."
+        return "mixed_evidence", "Fact-checks of this claim gave different ratings.", None
     if false_ev:
         return ("matches_debunked_claim",
-                f"Your text appears to repeat a claim checked by {_quote(false_ev[0])}. "
-                "Read the fact-check to confirm it is the same claim.")
+                f"A fact-check of this claim rated it false. Checked by {_quote(false_ev[0])}.", None)
     if true_ev:
         return ("matches_verified_true_claim",
-                f"Your text appears to repeat a claim checked by {_quote(true_ev[0])}. "
-                "Read the fact-check to confirm it is the same claim.")
+                f"A fact-check of this claim rated it true. Checked by {_quote(true_ev[0])}.", None)
     if same:
         return ("inconclusive",
                 f"A fact-check of this claim by {_quote(same[0])} does not give a clear "
-                "true or false verdict.")
-    if any(e.stance == "unverified" for e in ev):
+                "true or false verdict.",
+                "rating_unclear")
+    possible = [e for e in ev if e.stance == "possible"]
+    if possible:
         return ("inconclusive",
-                "Fact-checks on a similar topic were found, but the validation model is not "
-                "available, so they could not be compared with your text.")
+                f"Possibly related fact-check: {_quote(possible[0])}. It could not be established "
+                "that it checks the same claim as your text. Compare them before relying on it.",
+                "possible_match")
+    if any(e.stance == "opposite" for e in ev):
+        return ("inconclusive",
+                "Your text appears to say the opposite of a fact-checked claim. This does NOT mean "
+                "your text is true.",
+                "says_opposite")
     if ev:
         return ("inconclusive",
                 "Fact-checks on a similar topic were found, but none was confirmed to be about "
-                "the same claim as your text. This does NOT mean the content is true or false.")
+                "the same claim as your text. This does NOT mean the content is true or false.",
+                "not_confirmed")
     return ("no_fact_check_found",
             "No matching fact-check was found. This does NOT mean the content is true; "
-            "check the source and look for corroboration.")
+            "check the source and look for corroboration.",
+            None)
 
 
 class Verifier:
@@ -160,7 +231,9 @@ class Verifier:
         _ = self.scorer.available
 
     # ------------------------------------------------------------------ evidence
-    def _evidence(self, snippets: list[str], k: int = 5) -> list[Evidence]:
+    def _evidence(self, snippets: list[str], sentences: list[str],
+                  k: int = 5) -> tuple[list[Evidence], str | None]:
+        """Return (evidence, why a verdict must be withheld, if it must)."""
         queries = claim_queries(snippets)
         found: dict[str, tuple] = {}   # url -> (best hit, best query, all queries that hit it)
         for q, hits in zip(queries, self.index.search_many(queries, k=k, min_score=T_MATCH)):
@@ -175,12 +248,26 @@ class Verifier:
                     found[key] = (h, q, qs)
         top = sorted(found.values(), key=lambda v: -v[0].score)[:MAX_CANDIDATES]
         stances = judge(self.scorer, snippets, [(h.claim, qs) for h, _, qs in top])
-        out = [Evidence(q, round(h.score, 3), h.claim, h.rating, h.verdict, h.publisher, h.url,
-                        h.lang, h.date, "strong" if h.score >= T_STRONG else "match",
-                        st.label, st.entailment, st.contradiction)
-               for (h, q, _), st in zip(top, stances)]
-        order = {"same": 0, "opposite": 1, "unclear": 2, "related": 3, "unverified": 3}
-        return sorted(out, key=lambda e: (order[e.stance], -e.score))[:MAX_EVIDENCE]
+        out, denial, conflict = [], False, False
+        for (h, q, _), st in zip(top, stances):
+            label, query = st.label, q
+            if label != "unverified":
+                exact = identical_part(sentences, h.claim)
+                contradicted = st.contradiction >= T_CONTRA
+                if exact:
+                    query = exact
+                    label = "unclear" if contradicted else "same"
+                elif label == "same":
+                    label = "possible"   # the model agrees, but identity is not established
+                if exact or label in ("possible", "opposite", "unclear"):
+                    denial = denial or disputes(sentences, h.claim)
+                conflict = conflict or bool(exact and contradicted)
+            out.append(Evidence(query, round(h.score, 3), h.claim, h.rating, h.verdict, h.publisher,
+                                h.url, h.lang, h.date, "strong" if h.score >= T_STRONG else "match",
+                                label, st.entailment, st.contradiction))
+        order = {"same": 0, "possible": 1, "opposite": 2, "unclear": 3, "related": 4, "unverified": 4}
+        dispute = "denial_detected" if denial else "conflicting_text" if conflict else None
+        return sorted(out, key=lambda e: (order[e.stance], -e.score))[:MAX_EVIDENCE], dispute
 
     # ------------------------------------------------------------------ classifier
     def _known_words(self, text: str) -> float:
@@ -212,12 +299,14 @@ class Verifier:
 
     # ------------------------------------------------------------------ main
     def verify(self, text: str, url: str | None = None, title: str = "") -> Result:
-        text = normalize(text)
+        raw, text = text, normalize(text)
         lang = detect_lang(text[:800])
-        ev = self._evidence(split_claims(text, title))
+        # line breaks matter for splitting, so both helpers get the text before normalising
+        sentences = [*split_sentences(raw), text, *([normalize(title)] if title else [])]
+        ev, dispute = self._evidence(split_claims(raw, title), sentences)
         src: SourceInfo = score_source(url)
         clf, clf_reason = self._classify(text, lang)
-        assess, summary = assess_evidence(ev)
+        assess, summary, reason = assess_evidence(ev, dispute)
 
         caveats = ["Fact-check coverage is incomplete, especially for regional languages and "
                    "very recent events."]
@@ -229,7 +318,7 @@ class Verifier:
             caveats.append("This page comes from a fact-checking site; it likely debunks a claim "
                            "rather than making one.")
             codes.append("fact_checker_site")
-        if clf and clf["band"] == "elevated" and assess == "no_fact_check_found":
+        if clf and clf["band"] == "elevated" and assess in ("no_fact_check_found", "inconclusive"):
             summary += " The writing style resembles content from low-reliability publishers."
             codes.append("style_elevated")
         if clf_reason:
@@ -237,4 +326,4 @@ class Verifier:
             codes.append(clf_reason)
         return Result(language=lang, assessment=assess, summary=summary, evidence=ev,
                       source=asdict(src) if url else None, classifier=clf, caveats=caveats,
-                      caveat_codes=codes)
+                      caveat_codes=codes, reason=reason)

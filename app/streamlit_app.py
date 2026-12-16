@@ -35,15 +35,30 @@ T = {
         "empty": "Add some text, a link or a PDF first.",
         "working": "Checking against fact-checks...",
         "lang": "Detected language",
-        "a_debunked": "Appears to repeat a claim that fact-checkers rated false",
-        "a_true": "Appears to repeat a claim that fact-checkers rated true",
+        "a_debunked": "A fact-check of this claim rated it false",
+        "a_true": "A fact-check of this claim rated it true",
         "a_mixed": "Fact-checks disagree",
         "a_inconclusive": "Inconclusive",
         "a_none": "No matching fact-check found",
         "evidence": "Fact-checks found",
         "similarity": "Topic similarity (not a probability)",
-        "stance": {"same": "Same claim", "opposite": "Says the opposite", "unclear": "Unclear match",
+        "stance": {"same": "Same wording", "possible": "Possibly related fact-check",
+                   "opposite": "May say the opposite", "unclear": "Unclear match",
                    "related": "Related topic only", "unverified": "Not checked"},
+        "r_title": {"possible_match": "Possibly related fact-check",
+                    "denial_detected": "Your text appears to dispute a claim",
+                    "conflicting_text": "No verdict applied",
+                    "rating_unclear": "No clear rating", "says_opposite": "Inconclusive",
+                    "not_confirmed": "Inconclusive", "validator_unavailable": "Inconclusive"},
+        "r_body": {
+            "possible_match": "A fact-check below may be about your claim, but it could not be established that it is the same one. Compare the two before relying on its rating.",
+            "denial_detected": "No verdict is applied to text that seems to deny or question a claim. Read the fact-checks below to see what each one checked.",
+            "conflicting_text": "Your text contains the wording of a fact-checked claim, but another part of it may dispute that claim. Read the fact-check below.",
+            "rating_unclear": "A fact-check of this claim exists, but its rating is neither clearly true nor false. Read it for the details.",
+            "says_opposite": "Your text seems to say the opposite of a fact-checked claim. This does NOT mean your text is true.",
+            "not_confirmed": "Fact-checks on a similar topic exist, but none was confirmed to be about your claim. This does NOT mean it is true or false.",
+            "validator_unavailable": "The validation model is not working, so nothing could be compared with your text. Try again later.",
+        },
         "style_score": "Style score {p:.2f}. This is not the probability that the text is false.",
         "read": "Read the fact-check",
         "rated": "Rated",
@@ -56,18 +71,17 @@ T = {
         "toward_credible": "Wording linked to reliable content",
         "limits": "What this tool can and cannot do",
         "limits_body": (
-            "- Matches are judged by automated models and **can be wrong**; read the linked "
-            "article to confirm it is the same claim.\n"
+            "- A verdict is shown only when your wording matches the checked claim. Other matches "
+            "are **possibly related**: automated models chose them and **can be wrong**.\n"
             "- **No match does not mean true.** Coverage is incomplete, especially for regional "
             "languages and breaking news.\n"
             "- The writing-style signal is weak on unseen publishers (about 0.70 AUROC in our "
             "tests) and can only raise a flag.\n"
             "- Source reputation says nothing about a single article."),
         "body": {
-            "matches_debunked_claim": "Check the matching fact-checks below and confirm they are the same claim before sharing.",
-            "matches_verified_true_claim": "The matching fact-checks below rated a similar claim as true; confirm it is the same claim.",
+            "matches_debunked_claim": "Your wording matches the checked claim. Read the fact-check below before sharing.",
+            "matches_verified_true_claim": "Your wording matches the checked claim. Read the fact-check below for its context.",
             "mixed_evidence": "The same claim received different ratings; read the fact-checks below.",
-            "inconclusive": "Fact-checks on a similar topic exist, but none gives a confirmed verdict for your text. This does NOT mean it is true or false.",
             "no_fact_check_found": "This does NOT mean the content is true. Check the source and look for corroboration from other outlets.",
         },
         "cav": {
@@ -100,15 +114,30 @@ T = {
         "empty": "पहले कुछ टेक्स्ट, लिंक या PDF जोड़ें।",
         "working": "फ़ैक्ट-चेक से मिलान हो रहा है...",
         "lang": "पहचानी गई भाषा",
-        "a_debunked": "लगता है यह वही दावा है जिसे फ़ैक्ट-चेकर्स ने झूठा बताया",
-        "a_true": "लगता है यह वही दावा है जिसे फ़ैक्ट-चेकर्स ने सही बताया",
+        "a_debunked": "इस दावे की एक फ़ैक्ट-चेक ने इसे झूठा बताया है",
+        "a_true": "इस दावे की एक फ़ैक्ट-चेक ने इसे सही बताया है",
         "a_mixed": "फ़ैक्ट-चेक एक-दूसरे से सहमत नहीं हैं",
         "a_inconclusive": "निर्णायक नहीं",
         "a_none": "कोई मिलता-जुलता फ़ैक्ट-चेक नहीं मिला",
         "evidence": "मिले हुए फ़ैक्ट-चेक",
         "similarity": "विषय की समानता (यह संभावना नहीं है)",
-        "stance": {"same": "वही दावा", "opposite": "उल्टा कहता है", "unclear": "मेल स्पष्ट नहीं",
+        "stance": {"same": "शब्द मिलते हैं", "possible": "संभवतः संबंधित फ़ैक्ट-चेक",
+                   "opposite": "शायद उल्टा कहता है", "unclear": "मेल स्पष्ट नहीं",
                    "related": "केवल विषय मिलता है", "unverified": "जाँचा नहीं गया"},
+        "r_title": {"possible_match": "संभवतः संबंधित फ़ैक्ट-चेक",
+                    "denial_detected": "आपका टेक्स्ट किसी दावे को नकारता लगता है",
+                    "conflicting_text": "कोई निर्णय लागू नहीं",
+                    "rating_unclear": "रेटिंग स्पष्ट नहीं", "says_opposite": "निर्णायक नहीं",
+                    "not_confirmed": "निर्णायक नहीं", "validator_unavailable": "निर्णायक नहीं"},
+        "r_body": {
+            "possible_match": "नीचे की कोई फ़ैक्ट-चेक आपके दावे के बारे में हो सकती है, पर यह तय नहीं हो सका कि दावा वही है। उसकी रेटिंग पर भरोसा करने से पहले दोनों को मिलाकर देखें।",
+            "denial_detected": "जो टेक्स्ट किसी दावे को नकारता या उस पर सवाल करता लगे, उस पर कोई निर्णय लागू नहीं किया जाता। नीचे की फ़ैक्ट-चेक पढ़कर देखें कि हर एक ने क्या जाँचा।",
+            "conflicting_text": "आपके टेक्स्ट में एक जाँचे गए दावे के शब्द हैं, पर इसका कोई और हिस्सा शायद उस दावे का विरोध करता है। नीचे की फ़ैक्ट-चेक पढ़ें।",
+            "rating_unclear": "इस दावे की फ़ैक्ट-चेक मौजूद है, पर उसकी रेटिंग साफ़ तौर पर सही या झूठ नहीं है। विवरण के लिए उसे पढ़ें।",
+            "says_opposite": "आपका टेक्स्ट एक जाँचे गए दावे से उल्टी बात कहता लगता है। इसका मतलब यह नहीं कि आपका टेक्स्ट सच है।",
+            "not_confirmed": "मिलते-जुलते विषय पर फ़ैक्ट-चेक हैं, पर यह पक्का नहीं हुआ कि कोई आपके दावे के बारे में है। इसका मतलब यह नहीं कि यह सच है या झूठ।",
+            "validator_unavailable": "सत्यापन मॉडल काम नहीं कर रहा, इसलिए आपके टेक्स्ट से मिलान नहीं हो सका। थोड़ी देर बाद फिर कोशिश करें।",
+        },
         "style_score": "शैली स्कोर {p:.2f}। यह टेक्स्ट के झूठा होने की संभावना नहीं है।",
         "read": "फ़ैक्ट-चेक पढ़ें",
         "rated": "रेटिंग",
@@ -121,18 +150,17 @@ T = {
         "toward_credible": "विश्वसनीय सामग्री से जुड़े शब्द",
         "limits": "यह टूल क्या कर सकता है और क्या नहीं",
         "limits_body": (
-            "- मिलान स्वचालित मॉडल करते हैं और **ग़लत हो सकता है**; लिंक किया गया लेख पढ़कर "
-            "पक्का करें कि दावा वही है।\n"
+            "- निर्णय तभी दिखता है जब आपके शब्द जाँचे गए दावे से मिलते हैं। बाक़ी मिलान "
+            "**संभवतः संबंधित** होते हैं: उन्हें स्वचालित मॉडल चुनते हैं और वे **ग़लत हो सकते हैं**।\n"
             "- **मेल न मिलने का मतलब सच नहीं है।** कवरेज अधूरा है, ख़ासकर क्षेत्रीय भाषाओं और "
             "ताज़ा ख़बरों में।\n"
             "- लेखन-शैली का संकेत नए प्रकाशकों पर कमज़ोर है (हमारे परीक्षण में लगभग 0.70 AUROC) "
             "और केवल चेतावनी दे सकता है।\n"
             "- स्रोत की प्रतिष्ठा किसी एक लेख के बारे में कुछ नहीं बताती।"),
         "body": {
-            "matches_debunked_claim": "नीचे दिए फ़ैक्ट-चेक देखें और साझा करने से पहले पक्का करें कि दावा वही है।",
-            "matches_verified_true_claim": "नीचे के फ़ैक्ट-चेक ने मिलते-जुलते दावे को सही बताया है; पक्का करें कि दावा वही है।",
+            "matches_debunked_claim": "आपके शब्द जाँचे गए दावे से मिलते हैं। साझा करने से पहले नीचे की फ़ैक्ट-चेक पढ़ें।",
+            "matches_verified_true_claim": "आपके शब्द जाँचे गए दावे से मिलते हैं। संदर्भ के लिए नीचे की फ़ैक्ट-चेक पढ़ें।",
             "mixed_evidence": "इसी दावे को अलग-अलग रेटिंग मिली है; नीचे के फ़ैक्ट-चेक पढ़ें।",
-            "inconclusive": "मिलते-जुलते विषय पर फ़ैक्ट-चेक हैं, पर आपके टेक्स्ट के लिए कोई पक्का निर्णय नहीं है। इसका मतलब यह नहीं कि यह सच है या झूठ।",
             "no_fact_check_found": "इसका मतलब यह नहीं कि सामग्री सच है। स्रोत जाँचें और दूसरे समाचार माध्यमों में पुष्टि खोजें।",
         },
         "cav": {
@@ -257,7 +285,9 @@ if res:
             "mixed_evidence": ("a_mixed", st.warning),
             "inconclusive": ("a_inconclusive", st.info),
             "no_fact_check_found": ("a_none", st.info)}[res["assessment"]]
-    head[1](t["body"][res["assessment"]], title=t[head[0]],
+    reason = res["reason"]   # set only when the assessment is inconclusive
+    head[1](t["r_body"][reason] if reason else t["body"][res["assessment"]],
+            title=t["r_title"][reason] if reason else t[head[0]],
             icon={"a_debunked": ":material/gpp_bad:", "a_true": ":material/verified:",
                   "a_mixed": ":material/rule:", "a_inconclusive": ":material/help:",
                   "a_none": ":material/search_off:"}[head[0]])
