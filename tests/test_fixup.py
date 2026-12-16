@@ -4,6 +4,8 @@ The stand-in model deliberately says "entails" where the real one was seen to be
 under test must hold however confident the model is.
 """
 import re
+import sys
+import types
 
 import pytest
 from fastapi.testclient import TestClient
@@ -172,13 +174,13 @@ def _client(monkeypatch, scorer):
 def test_scoring_error_gives_no_verdict_instead_of_a_server_error(monkeypatch):
     r = _client(monkeypatch, Raises()).post("/v1/verify", json={"text": EN})
     assert r.status_code == 200
-    assert r.json()["assessment"] == "inconclusive" and r.json()["reason"] == "validator_unavailable"
-    assert "validator_unavailable" in r.json()["caveat_codes"]
+    assert r.json()["verdict"] == "none" and r.json()["reason"] == "validator_unavailable"
+    assert "validator_unavailable" in [w["code"] for w in r.json()["warnings"]]
 
 
 def test_health_is_degraded_without_the_validation_model(monkeypatch):
     j = _client(monkeypatch, FakeScorer(available=False)).get("/health").json()
-    assert j["status"] == "degraded" and j["validator_loaded"] is False
+    assert j["status"] == "degraded" and j["components"]["validator"]["ready"] is False
 
 
 class Weights:
@@ -194,13 +196,15 @@ class Weights:
 
 
 def test_health_is_degraded_after_a_scoring_error(monkeypatch):
+    # score() imports torch before it reaches the failing tokenizer; CI does not install torch
+    monkeypatch.setitem(sys.modules, "torch", types.ModuleType("torch"))
     scorer = stance.NliScorer("unused", None)
     scorer._tok, scorer._model = Weights(fail=True), object()
     client = _client(monkeypatch, scorer)
     assert client.get("/health").json()["status"] == "ok"
     client.post("/v1/verify", json={"text": EN})
     j = client.get("/health").json()
-    assert j["status"] == "degraded" and j["validator_loaded"] is True
+    assert j["status"] == "degraded" and j["components"]["validator"]["ready"] is False
 
 
 def test_model_loading_is_retried_after_a_failure(monkeypatch):

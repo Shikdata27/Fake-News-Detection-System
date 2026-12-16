@@ -35,8 +35,7 @@ def _analyse(text):
 
 
 needs_models = pytest.mark.skipif(
-    not (ROOT / "advanced_fake_news_model.pkl").exists() or not importlib.util.find_spec("PyPDF2"),
-    reason="legacy pickles or the `legacy` extra not available")
+    not (ROOT / "advanced_fake_news_model.pkl").exists(), reason="legacy pickles not available")
 
 
 @needs_models

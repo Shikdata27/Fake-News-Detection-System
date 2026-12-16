@@ -4,12 +4,12 @@
 
 import pickle
 
-import PyPDF2
 import streamlit as st
 from utils.model_helper import explain_prediction
 from utils.source_checker import get_source_score
 
 from fakenews.service.fetch import FetchError, fetch_article
+from fakenews.service.pdf import PdfError, extract_pdf
 from fakenews.text import detect_lang
 
 # The model below was trained on 2015-2018 English articles. Under these limits it cannot say
@@ -190,17 +190,18 @@ with col3:
     # load a PDF once, when it is new: re-reading it on every rerun overwrote typed or URL text
     if pdf is not None and st.session_state.get("pdf_id") != pdf.file_id:
 
-        reader = PyPDF2.PdfReader(pdf)
-
-        text = ""
-
-        for page in reader.pages:
-            text += page.extract_text() or ""
-
-        st.session_state.news_text = text
         st.session_state.pdf_id = pdf.file_id
 
-        st.success("PDF content loaded successfully")
+        try:
+            # the shared reader; this demo has always read the whole document
+            text, _ = extract_pdf(pdf.getvalue(), max_bytes=None, max_pages=None, max_chars=None,
+                                  min_chars=1)
+        except PdfError as e:
+            st.session_state.news_text = ""
+            st.error(f"❌ Failed to read PDF: {e}")
+        else:
+            st.session_state.news_text = text
+            st.success("PDF content loaded successfully")
 
 
 # ============================================

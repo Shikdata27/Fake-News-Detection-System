@@ -35,7 +35,11 @@ _META_CHARSET = re.compile(rb"<meta[^>]+charset=[\"']?\s*([A-Za-z0-9_\-]+)", re.
 
 
 class FetchError(Exception):
-    pass
+    """`code` is stable for API clients; the message is for people."""
+
+    def __init__(self, message: str, code: str = "url_unreachable"):
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass
@@ -57,24 +61,24 @@ class _Target:
 def _parse(url: str) -> _Target:
     url = (url or "").strip()
     if not url:
-        raise FetchError("No URL given")
+        raise FetchError("No URL given", "url_not_allowed")
     if "://" not in url:
         url = "https://" + url
     try:
         parts = urlsplit(url)
         scheme, host = parts.scheme.lower(), (parts.hostname or "").rstrip(".")
         if scheme not in PORTS:
-            raise FetchError("Only http and https links are supported")
+            raise FetchError("Only http and https links are supported", "url_not_allowed")
         port = parts.port or PORTS[scheme]
         if parts.username is not None or parts.password is not None:
-            raise FetchError("Links containing a user name or password are not allowed")
+            raise FetchError("Links containing a user name or password are not allowed", "url_not_allowed")
         host = host.encode("idna").decode("ascii").lower() if not host.isascii() else host
     except (ValueError, UnicodeError) as e:
-        raise FetchError("That is not a valid URL") from e
+        raise FetchError("That is not a valid URL", "url_not_allowed") from e
     if not host or any(c.isspace() for c in host) or not is_public_host(host):
-        raise FetchError("URL host is not a public website")
+        raise FetchError("URL host is not a public website", "url_not_allowed")
     if port not in PORTS.values():
-        raise FetchError("Only the standard web ports (80 and 443) are allowed")
+        raise FetchError("Only the standard web ports (80 and 443) are allowed", "url_not_allowed")
     path = requote_uri(parts.path or "/") + (f"?{requote_uri(parts.query)}" if parts.query else "")
     return _Target(url, scheme, host, port, path)
 
@@ -85,7 +89,7 @@ def _resolve(host: str, port: int) -> str:
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
         addresses = [info[4][0] for info in infos]
         if not addresses or not all(is_public_ip(a) for a in addresses):
-            raise FetchError("URL resolves to a private or reserved address")
+            raise FetchError("URL resolves to a private or reserved address", "url_not_allowed")
     except (OSError, ValueError, UnicodeError) as e:
         raise FetchError("Could not resolve that host name") from e
     return addresses[0]
@@ -153,7 +157,7 @@ def download(url: str) -> tuple[str, str]:
                 raise FetchError(f"The site returned HTTP {status}")
             content_type = response.headers.get("Content-Type", "")
             if content_type and not content_type.lower().startswith(CONTENT_TYPES):
-                raise FetchError("The link is not a web page")
+                raise FetchError("The link is not a web page", "url_not_article")
             return target.url, _decode(_read_capped(response, deadline), content_type)
         except (urllib3.exceptions.HTTPError, OSError, ValueError) as e:
             raise FetchError(f"Could not download the page ({type(e).__name__})") from e
@@ -182,8 +186,12 @@ def _extract(html: str) -> tuple[str, str]:
 
 def fetch_article(url: str) -> Article:
     final_url, html = download(url)
-    title, text = _extract(html)
+    try:
+        title, text = _extract(html)
+    except Exception as e:   # third-party HTML parsers: any failure means "no article"
+        raise FetchError("Could not extract article text (paywall or script-rendered page?)",
+                         "url_not_article") from e
     text = normalize(text)
     if len(text) < 80:
-        raise FetchError("Could not extract article text (paywall or script-rendered page?)")
+        raise FetchError("Could not extract article text (paywall or script-rendered page?)", "url_not_article")
     return Article(url=final_url, title=normalize(title), text=text)
