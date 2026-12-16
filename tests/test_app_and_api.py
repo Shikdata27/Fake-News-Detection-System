@@ -87,3 +87,26 @@ def test_ui_empty_submit_warns():
     at = _app()
     at.form_submit_button[0].click().run()
     assert at.warning and not at.exception
+
+
+# ------------------------------------------------------------------ real models: regressions
+@pytest.mark.parametrize("text", [
+    "Doctors confirm that drinking hot water does not kill the coronavirus.",
+    "Washing hands with soap helps prevent the spread of coronavirus.",
+    "Vaccines do not cause autism, large studies have found.",
+    "गर्म पानी पीने से कोरोना वायरस नहीं मरता है।",
+    "qwzx plmk vbnt zzrt hjkl asdf lorem blorp.",
+])
+def test_previously_false_debunks_stay_fixed(client, text):
+    r = client.post("/v1/verify", json={"text": text}).json()
+    assert r["assessment"] != "matches_debunked_claim"
+
+
+@pytest.mark.parametrize("text", [
+    "Drinking hot water every 15 minutes kills the coronavirus.",
+    "गर्म पानी पीने से कोरोना वायरस मर जाता है।",
+])
+def test_false_claims_are_still_caught(client, text):
+    r = client.post("/v1/verify", json={"text": text}).json()
+    assert r["assessment"] == "matches_debunked_claim"
+    assert r["evidence"][0]["stance"] == "same"

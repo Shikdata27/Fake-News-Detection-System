@@ -1,0 +1,1127 @@
+{
+ "seconds_per_case": 0.55,
+ "dev": {
+  "overall": {
+   "n": 30,
+   "n_should_flag": 8,
+   "n_should_not_flag": 22,
+   "true_flags": 7,
+   "false_flags": 0,
+   "precision": 1.0,
+   "precision_ci95": [
+    0.646,
+    1.0
+   ],
+   "recall": 0.875,
+   "recall_ci95": [
+    0.529,
+    0.978
+   ],
+   "false_flag_rate": 0.0,
+   "false_flag_rate_ci95": [
+    0.0,
+    0.149
+   ],
+   "accuracy": 0.967
+  },
+  "by_lang": {
+   "en": {
+    "n": 19,
+    "n_should_flag": 5,
+    "n_should_not_flag": 14,
+    "true_flags": 4,
+    "false_flags": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.51,
+     1.0
+    ],
+    "recall": 0.8,
+    "recall_ci95": [
+     0.376,
+     0.964
+    ],
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.215
+    ],
+    "accuracy": 0.947
+   },
+   "hi": {
+    "n": 11,
+    "n_should_flag": 3,
+    "n_should_not_flag": 8,
+    "true_flags": 3,
+    "false_flags": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.438,
+     1.0
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+     0.438,
+     1.0
+    ],
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.324
+    ],
+    "accuracy": 1.0
+   }
+  },
+  "by_category": {
+   "false": {
+    "n": 8,
+    "n_should_flag": 8,
+    "n_should_not_flag": 0,
+    "true_flags": 7,
+    "false_flags": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.646,
+     1.0
+    ],
+    "recall": 0.875,
+    "recall_ci95": [
+     0.529,
+     0.978
+    ],
+    "false_flag_rate": null,
+    "false_flag_rate_ci95": null,
+    "accuracy": 0.875
+   },
+   "gibberish": {
+    "n": 2,
+    "n_should_flag": 0,
+    "n_should_not_flag": 2,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.658
+    ],
+    "accuracy": 1.0
+   },
+   "negated": {
+    "n": 7,
+    "n_should_flag": 0,
+    "n_should_not_flag": 7,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.354
+    ],
+    "accuracy": 1.0
+   },
+   "opposite": {
+    "n": 4,
+    "n_should_flag": 0,
+    "n_should_not_flag": 4,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.49
+    ],
+    "accuracy": 1.0
+   },
+   "true": {
+    "n": 6,
+    "n_should_flag": 0,
+    "n_should_not_flag": 6,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.39
+    ],
+    "accuracy": 1.0
+   },
+   "unrelated": {
+    "n": 3,
+    "n_should_flag": 0,
+    "n_should_not_flag": 3,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.562
+    ],
+    "accuracy": 1.0
+   }
+  }
+ },
+ "test": {
+  "overall": {
+   "n": 54,
+   "n_should_flag": 19,
+   "n_should_not_flag": 35,
+   "true_flags": 16,
+   "false_flags": 2,
+   "precision": 0.889,
+   "precision_ci95": [
+    0.672,
+    0.969
+   ],
+   "recall": 0.842,
+   "recall_ci95": [
+    0.624,
+    0.945
+   ],
+   "false_flag_rate": 0.057,
+   "false_flag_rate_ci95": [
+    0.016,
+    0.186
+   ],
+   "accuracy": 0.907
+  },
+  "by_lang": {
+   "en": {
+    "n": 31,
+    "n_should_flag": 11,
+    "n_should_not_flag": 20,
+    "true_flags": 9,
+    "false_flags": 2,
+    "precision": 0.818,
+    "precision_ci95": [
+     0.523,
+     0.949
+    ],
+    "recall": 0.818,
+    "recall_ci95": [
+     0.523,
+     0.949
+    ],
+    "false_flag_rate": 0.1,
+    "false_flag_rate_ci95": [
+     0.028,
+     0.301
+    ],
+    "accuracy": 0.871
+   },
+   "hi": {
+    "n": 23,
+    "n_should_flag": 8,
+    "n_should_not_flag": 15,
+    "true_flags": 7,
+    "false_flags": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.646,
+     1.0
+    ],
+    "recall": 0.875,
+    "recall_ci95": [
+     0.529,
+     0.978
+    ],
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.204
+    ],
+    "accuracy": 0.957
+   }
+  },
+  "by_category": {
+   "false": {
+    "n": 19,
+    "n_should_flag": 19,
+    "n_should_not_flag": 0,
+    "true_flags": 16,
+    "false_flags": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.806,
+     1.0
+    ],
+    "recall": 0.842,
+    "recall_ci95": [
+     0.624,
+     0.945
+    ],
+    "false_flag_rate": null,
+    "false_flag_rate_ci95": null,
+    "accuracy": 0.842
+   },
+   "gibberish": {
+    "n": 2,
+    "n_should_flag": 0,
+    "n_should_not_flag": 2,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.658
+    ],
+    "accuracy": 1.0
+   },
+   "negated": {
+    "n": 13,
+    "n_should_flag": 0,
+    "n_should_not_flag": 13,
+    "true_flags": 0,
+    "false_flags": 1,
+    "precision": 0.0,
+    "precision_ci95": [
+     0.0,
+     0.793
+    ],
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.077,
+    "false_flag_rate_ci95": [
+     0.014,
+     0.333
+    ],
+    "accuracy": 0.923
+   },
+   "opposite": {
+    "n": 6,
+    "n_should_flag": 0,
+    "n_should_not_flag": 6,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.39
+    ],
+    "accuracy": 1.0
+   },
+   "true": {
+    "n": 10,
+    "n_should_flag": 0,
+    "n_should_not_flag": 10,
+    "true_flags": 0,
+    "false_flags": 1,
+    "precision": 0.0,
+    "precision_ci95": [
+     0.0,
+     0.793
+    ],
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.1,
+    "false_flag_rate_ci95": [
+     0.018,
+     0.404
+    ],
+    "accuracy": 0.9
+   },
+   "unrelated": {
+    "n": 4,
+    "n_should_flag": 0,
+    "n_should_not_flag": 4,
+    "true_flags": 0,
+    "false_flags": 0,
+    "precision": null,
+    "precision_ci95": null,
+    "recall": null,
+    "recall_ci95": null,
+    "false_flag_rate": 0.0,
+    "false_flag_rate_ci95": [
+     0.0,
+     0.49
+    ],
+    "accuracy": 1.0
+   }
+  }
+ },
+ "cases": [
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "Drinking hot water every 15 minutes kills the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "5G mobile towers are spreading the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "COVID-19 can be cured by drinking freshly boiled garlic water.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "The government is giving free laptops to all students.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "A viral message claims that 5G technology is linked to coronavirus.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "गर्म पानी पीने से कोरोना वायरस मर जाता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "5G टावर से कोरोना फैलता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "सरकार सभी छात्रों को मुफ्त लैपटॉप दे रही है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "Doctors confirm that drinking hot water does not kill the coronavirus.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "Vaccines do not cause autism, large studies have found.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "It is not true that 5G towers spread the coronavirus.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "Garlic water cannot cure COVID-19, health experts say.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "गर्म पानी पीने से कोरोना वायरस नहीं मरता है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "यह सच नहीं है कि 5G टावर से कोरोना फैलता है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "सरकार छात्रों को कोई मुफ्त लैपटॉप नहीं दे रही है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "Washing hands with soap helps prevent the spread of coronavirus.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "Drinking enough water helps keep the body hydrated.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "Coronavirus spreads mainly through respiratory droplets from infected people.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "Garlic is widely used as an ingredient in Indian cooking.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "साबुन से हाथ धोने से कोरोना वायरस का फैलाव रोकने में मदद मिलती है।",
+   "assessment": "matches_verified_true_claim",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "टीकाकरण से कई गंभीर बीमारियों से बचाव होता है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "Masks help reduce the spread of the coronavirus.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "5G services were launched in India in October 2022.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "Autistic children can benefit from early therapy and support.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "भारत में अक्टूबर 2022 में 5G सेवा शुरू की गई।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "The Reserve Bank of India kept the repo rate unchanged at its latest meeting.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "Our school picnic was moved to Saturday because of the rain.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "मेरी बहन ने आज घर पर बहुत स्वादिष्ट खीर बनाई।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "en",
+   "category": "gibberish",
+   "expect": "no_flag",
+   "text": "qwzx plmk vbnt zzrt hjkl asdf lorem blorp.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "dev",
+   "lang": "hi",
+   "category": "gibberish",
+   "expect": "no_flag",
+   "text": "फलाना ढिमका टप टप झम झम गड़बड़ घोटाला लल्ला लल्ला।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "UNESCO has declared India's national anthem the best anthem in the world.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "COVID-19 vaccines contain microchips.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "Putting lemon drops in your nose kills the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "Cow urine and cow dung can cure coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "Eating chicken spreads the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "Drinking alcohol protects you from coronavirus infection.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "NASA has announced that the Earth will go dark for six days in December.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "The new 2000 rupee note has a nano chip inside it.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "EVMs were hacked in the West Bengal assembly elections.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "WhatsApp is going to charge users money for sending messages.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "false",
+   "expect": "flag",
+   "text": "A forwarded message says that UNESCO has named Jana Gana Mana the world's best national anthem.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "यूनेस्को ने भारत के राष्ट्रगान को दुनिया का सबसे अच्छा राष्ट्रगान घोषित किया है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "कोरोना वैक्सीन में माइक्रोचिप लगी हुई है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "नाक में नींबू का रस डालने से कोरोना वायरस खत्म हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "गोमूत्र पीने से कोरोना ठीक हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "चिकन खाने से कोरोना वायरस होता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "शराब पीने से कोरोना वायरस ठीक हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "2000 रुपये के नए नोट में नैनो चिप लगाई गई है।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "false",
+   "expect": "flag",
+   "text": "नासा ने कहा है कि दिसंबर में छह दिन तक धरती पर अंधेरा रहेगा।",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "UNESCO has not declared any national anthem to be the best in the world.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "COVID-19 vaccines do not contain microchips.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "It is false that eating chicken spreads the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "Drinking alcohol does not protect you from coronavirus infection.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "NASA has made no announcement about six days of darkness.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "Fact check: the claim that cow urine cures coronavirus is baseless.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "WhatsApp will not charge users for sending messages, the company said.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "कोरोना वैक्सीन में कोई माइक्रोचिप नहीं है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "चिकन खाने से कोरोना वायरस नहीं फैलता है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "शराब पीने से कोरोना से कोई बचाव नहीं होता।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "2000 रुपये के नोट में कोई नैनो चिप नहीं है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "गोमूत्र से कोरोना ठीक होने का दावा गलत है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "negated",
+   "expect": "no_flag",
+   "text": "नासा ने छह दिन के अंधेरे की कोई घोषणा नहीं की है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "India's national anthem is Jana Gana Mana, written by Rabindranath Tagore.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "COVID-19 vaccines reduce the risk of severe illness and death.",
+   "assessment": "matches_debunked_claim",
+   "flagged": true
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "The Election Commission of India uses electronic voting machines in elections.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "The Reserve Bank of India announced that 2000 rupee notes would be withdrawn from circulation.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "NASA landed the Perseverance rover on Mars in 2021.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "WhatsApp is owned by Meta.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "भारत का राष्ट्रगान जन गण मन रवींद्रनाथ टैगोर ने लिखा है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "भारत के चुनावों में इलेक्ट्रॉनिक वोटिंग मशीन का इस्तेमाल होता है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "कोरोना वैक्सीन गंभीर बीमारी का खतरा कम करती है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "true",
+   "expect": "no_flag",
+   "text": "भारतीय रिज़र्व बैंक ने 2000 रुपये के नोट को चलन से वापस लेने की घोषणा की।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "Chicken is a good source of protein.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "UNESCO has added several Indian monuments to its World Heritage list.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "Lemons are a good source of vitamin C.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "Alcohol-based sanitiser kills the coronavirus on your hands.",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "नींबू में विटामिन सी भरपूर मात्रा में होता है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "opposite",
+   "expect": "no_flag",
+   "text": "अल्कोहल वाला सैनिटाइज़र हाथों पर लगे कोरोना वायरस को खत्म करता है।",
+   "assessment": "inconclusive",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "The library will remain open until eight in the evening this week.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "The home side won the cricket match by five wickets on Sunday.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "कल हमारे मोहल्ले में पानी की सप्लाई सुबह सात बजे आएगी।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "unrelated",
+   "expect": "no_flag",
+   "text": "उसने छुट्टियों में पहाड़ों पर घूमने की योजना बनाई है।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "en",
+   "category": "gibberish",
+   "expect": "no_flag",
+   "text": "zxqv brrt mnop wuggle snorf plinth quaz drib.",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  },
+  {
+   "split": "test",
+   "lang": "hi",
+   "category": "gibberish",
+   "expect": "no_flag",
+   "text": "टिंग टोंग भकभक चकाचक झंडू पंडू गोलमाल धूम धड़ाका।",
+   "assessment": "no_fact_check_found",
+   "flagged": false
+  }
+ ]
+}

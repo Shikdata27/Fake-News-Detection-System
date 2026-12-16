@@ -26,7 +26,7 @@ _hits: dict[str, list[float]] = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _state["verifier"] = Verifier()
-    _state["verifier"].index.warmup()   # load the embedding model now, not on the first request
+    _state["verifier"].warmup()   # load both models now, not on the first request
     yield
 
 
@@ -60,7 +60,8 @@ def _rate_limit(request: Request) -> None:
 def health():
     v: Verifier = _state["verifier"]
     return {"status": "ok", "version": __version__, "index_size": int(len(v.index.meta)),
-            "classifier_loaded": v.model is not None}
+            "classifier_loaded": v.model is not None,
+            "validator_loaded": v.scorer.available}
 
 
 @app.post("/v1/verify")
