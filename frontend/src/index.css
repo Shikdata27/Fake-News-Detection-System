@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafafa; --foreground: #171717; --card: #ffffff;
+  --muted: #f0f0f0; --muted-foreground: #5c5c5c; --border: #dedede;
+  --primary: #1d4ed8; --primary-foreground: #ffffff; --ring: #3b82f6;
+  --danger: #b91c1c; --success: #15803d; --warning: #a16207; --info: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f0f10; --foreground: #ededed; --card: #18181a;
+    --muted: #242427; --muted-foreground: #a8a8ad; --border: #333338;
+    --primary: #60a5fa; --primary-foreground: #0b1220; --ring: #60a5fa;
+    --danger: #f87171; --success: #4ade80; --warning: #facc15; --info: #60a5fa;
+  }
+}
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground); --color-border: var(--border);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring); --color-danger: var(--danger); --color-success: var(--success);
+  --color-warning: var(--warning); --color-info: var(--info);
+  --font-sans: system-ui, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+body { @apply bg-background text-foreground font-sans antialiased; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

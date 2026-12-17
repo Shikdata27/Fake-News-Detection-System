@@ -1,0 +1,154 @@
+{
+  "app": {
+    "title": "Fact-check assistant",
+    "caption": "Check a claim, article, link or PDF against published fact-checks in Hindi, English and other languages.",
+    "language": "Interface language"
+  },
+  "nav": {
+    "check": "Check",
+    "about": "Limits"
+  },
+  "health": {
+    "degraded": "The validation model is not working, so no verdict can be given right now.",
+    "unavailable": "The fact-check service is not ready. Try again later.",
+    "unreachable": "The fact-check service could not be reached."
+  },
+  "form": {
+    "what": "What do you want to check?",
+    "mode": {
+      "text": "Text",
+      "url": "Link",
+      "pdf": "PDF"
+    },
+    "textLabel": "News text or claim",
+    "textPlaceholder": "Paste a forwarded message, headline or article here",
+    "urlLabel": "Article link",
+    "pdfLabel": "PDF file (up to 5 MB, 30 pages)",
+    "submit": "Check",
+    "working": "Checking against fact-checks. Long articles can take a while.",
+    "empty": "Add some text, a link or a PDF first.",
+    "badUrl": "Enter a link that starts with http:// or https://",
+    "pdfTooBig": "That PDF is larger than 5 MB.",
+    "examples": "Try an example",
+    "example": {
+      "hi": "Hindi claim",
+      "en": "English claim",
+      "ta": "Tamil claim"
+    }
+  },
+  "verdict": {
+    "rated_false": "A fact-check of this claim rated it false",
+    "rated_true": "A fact-check of this claim rated it true",
+    "ratings_conflict": "Fact-checks disagree"
+  },
+  "verdictBody": {
+    "rated_false": "Your wording matches the checked claim. Read the fact-check below before sharing.",
+    "rated_true": "Your wording matches the checked claim. Read the fact-check below for its context.",
+    "ratings_conflict": "The same claim received different ratings; read the fact-checks below."
+  },
+  "reason": {
+    "possible_match": "Possibly related fact-check",
+    "denial_detected": "Your text appears to dispute a claim",
+    "conflicting_text": "No verdict applied",
+    "rating_unclear": "No clear rating",
+    "says_opposite": "Inconclusive",
+    "not_confirmed": "Inconclusive",
+    "validator_unavailable": "Inconclusive",
+    "no_candidates": "No matching fact-check found"
+  },
+  "reasonBody": {
+    "possible_match": "A fact-check below may be about your claim, but it could not be established that it is the same one. Compare the two before relying on its rating.",
+    "denial_detected": "No verdict is applied to text that seems to deny or question a claim. Read the fact-checks below to see what each one checked.",
+    "conflicting_text": "Your text contains the wording of a fact-checked claim, but another part of it may dispute that claim. Read the fact-check below.",
+    "rating_unclear": "A fact-check of this claim exists, but its rating is neither clearly true nor false. Read it for the details.",
+    "says_opposite": "Your text seems to say the opposite of a fact-checked claim. This does NOT mean your text is true.",
+    "not_confirmed": "Fact-checks on a similar topic exist, but none was confirmed to be about your claim. This does NOT mean it is true or false.",
+    "validator_unavailable": "The validation model is not working, so nothing could be compared with your text. Try again later.",
+    "no_candidates": "This does NOT mean the content is true. Check the source and look for corroboration from other outlets."
+  },
+  "result": {
+    "language": "Detected language: {{language}}",
+    "truncated": "Only the first part of this long page or PDF was checked.",
+    "evidence": "Fact-checks found",
+    "matched": "Your sentence",
+    "similarity": "Topic similarity {{value}} (not a probability)",
+    "rated": "Rated: {{rating}}",
+    "read": "Read the fact-check",
+    "requestId": "Request ID: {{id}}"
+  },
+  "match": {
+    "same_wording": "Same wording",
+    "possibly_related": "Possibly related fact-check",
+    "may_contradict": "May say the opposite",
+    "unclear": "Unclear match",
+    "related_topic": "Related topic only",
+    "not_checked": "Not checked"
+  },
+  "ratingClass": {
+    "false": "false",
+    "true": "true",
+    "mixed": "mixed",
+    "unrated": "no clear rating"
+  },
+  "source": {
+    "title": "Source",
+    "label": {
+      "trusted": "Established publisher",
+      "flagged": "Flagged publisher",
+      "unknown": "Unknown publisher",
+      "fact_checker": "Fact-checking site",
+      "invalid": "Not a valid address"
+    },
+    "note": "Source reputation says nothing about a single article."
+  },
+  "style": {
+    "title": "Writing-style signal",
+    "band": {
+      "low": "No style flag",
+      "uncertain": "Uncertain",
+      "elevated": "Style flag raised"
+    },
+    "score": "Style score {{value}}. This is not the probability that the text is false.",
+    "words": "Words behind this signal",
+    "towardFake": "Wording linked to unreliable content",
+    "towardCredible": "Wording linked to reliable content"
+  },
+  "warning": {
+    "coverage": "Fact-check coverage is incomplete, especially for regional languages and very recent events.",
+    "validator_unavailable": "The validation model is not available, so no verdict can be given.",
+    "fact_checker_site": "This page is from a fact-checking site; it probably debunks a claim rather than making one.",
+    "style_elevated": "The writing style resembles content from low-reliability publishers.",
+    "classifier_missing": "The writing-style model is not loaded.",
+    "text_too_short": "Text too short for a writing-style analysis.",
+    "style_unsupported_language": "No writing-style analysis: it only supports English and Hindi.",
+    "style_unrecognised_text": "No writing-style analysis: too many words are unknown to the model."
+  },
+  "error": {
+    "title": "The check could not be completed",
+    "retryAfter": "Try again in {{seconds}} seconds.",
+    "invalid_request": "The request was not valid.",
+    "input_too_long": "The text is too long.",
+    "payload_too_large": "That file or text is too large.",
+    "url_not_allowed": "That link is not allowed.",
+    "url_unreachable": "Could not read that link.",
+    "url_not_article": "No article text was found at that link.",
+    "unsupported_file_type": "Only PDF files are supported.",
+    "pdf_unreadable": "That PDF could not be read.",
+    "pdf_no_text": "No text was found in that PDF (scanned image?).",
+    "not_found": "The service did not recognise the request.",
+    "method_not_allowed": "The service did not accept the request.",
+    "rate_limited": "Too many requests.",
+    "internal_error": "Something went wrong in the service.",
+    "service_not_ready": "The fact-check service is not ready yet.",
+    "network": "The service could not be reached. Check your connection.",
+    "unexpected": "The service sent an unexpected response."
+  },
+  "about": {
+    "title": "What this tool can and cannot do",
+    "match": "A verdict is shown only when your wording matches the checked claim. Other matches are possibly related: automated models chose them and can be wrong.",
+    "noMatch": "No match does not mean true. Coverage is incomplete, especially for regional languages and breaking news.",
+    "style": "The writing-style signal is weak on unseen publishers (about 0.70 AUROC in our tests) and can only raise a flag.",
+    "source": "Source reputation says nothing about a single article."
+  },
+  "notFound": "Page not found."
+}
