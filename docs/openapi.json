@@ -208,6 +208,68 @@
           }
         }
       }
+    },
+    "/v1/latest": {
+      "get": {
+        "summary": "Latest Articles",
+        "operationId": "latest",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -578,6 +640,70 @@
           "pdf"
         ],
         "title": "InputType"
+      },
+      "LatestItem": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Name of the feed"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On",
+            "description": "YYYY-MM-DD, as the feed says"
+          },
+          "checked_at": {
+            "type": "string",
+            "title": "Checked At",
+            "description": "UTC, ISO 8601"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VerifyResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "source",
+          "title",
+          "published_on",
+          "checked_at",
+          "result"
+        ],
+        "title": "LatestItem",
+        "description": "An article from a feed, checked when it was collected."
+      },
+      "LatestResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LatestItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LatestResponse"
       },
       "MatchType": {
         "type": "string",

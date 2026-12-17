@@ -95,7 +95,7 @@ def _resolve(host: str, port: int) -> str:
     return addresses[0]
 
 
-def _open(target: _Target, ip: str, timeout: float):
+def _open(target: _Target, ip: str, timeout: float, accept: str = "text/html,application/xhtml+xml"):
     """One GET to the pinned `ip`. No redirects, no retries, body not preloaded."""
     limits = urllib3.Timeout(connect=min(CONNECT_TIMEOUT, timeout), read=min(READ_TIMEOUT, timeout))
     if target.scheme == "https":
@@ -105,7 +105,7 @@ def _open(target: _Target, ip: str, timeout: float):
     else:
         pool = urllib3.HTTPConnectionPool(ip, target.port, timeout=limits, retries=False)
     host = f"[{target.host}]" if ":" in target.host else target.host
-    headers = {"Host": host, "User-Agent": UA, "Accept": "text/html,application/xhtml+xml",
+    headers = {"Host": host, "User-Agent": UA, "Accept": accept,
                "Accept-Encoding": "gzip, deflate"}
     return pool.urlopen("GET", target.path, headers=headers, redirect=False, retries=False,
                         preload_content=False, assert_same_host=False)
@@ -134,7 +134,7 @@ def _decode(body: bytes, content_type: str) -> str:
         return body.decode("utf-8", "replace")
 
 
-def download(url: str) -> tuple[str, str]:
+def download(url: str, types: tuple[str, ...] = CONTENT_TYPES) -> tuple[str, str]:
     """Return (final_url, html), following redirects under the rules above."""
     deadline = time.monotonic() + TOTAL_TIMEOUT
     target = _parse(url)
@@ -145,7 +145,8 @@ def download(url: str) -> tuple[str, str]:
         ip = _resolve(target.host, target.port)
         response = None
         try:
-            response = _open(target, ip, remaining)
+            response = (_open(target, ip, remaining) if types is CONTENT_TYPES
+                        else _open(target, ip, remaining, ", ".join(types)))
             status = response.status
             if status in (301, 302, 303, 307, 308):
                 location = response.headers.get("Location")
@@ -156,7 +157,7 @@ def download(url: str) -> tuple[str, str]:
             if status != 200:
                 raise FetchError(f"The site returned HTTP {status}")
             content_type = response.headers.get("Content-Type", "")
-            if content_type and not content_type.lower().startswith(CONTENT_TYPES):
+            if content_type and not content_type.lower().startswith(types):
                 raise FetchError("The link is not a web page", "url_not_article")
             return target.url, _decode(_read_capped(response, deadline), content_type)
         except (urllib3.exceptions.HTTPError, OSError, ValueError) as e:

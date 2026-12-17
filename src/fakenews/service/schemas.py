@@ -237,6 +237,22 @@ class VerifyResponse(BaseModel):
         return self
 
 
+# ------------------------------------------------------------------ latest articles
+class LatestItem(BaseModel):
+    """An article from a feed, checked when it was collected."""
+
+    url: str
+    source: str = Field(description="Name of the feed")
+    title: str
+    published_on: str | None = Field(description="YYYY-MM-DD, as the feed says")
+    checked_at: str = Field(description="UTC, ISO 8601")
+    result: VerifyResponse
+
+
+class LatestResponse(BaseModel):
+    items: list[LatestItem]
+
+
 # ------------------------------------------------------------------ errors and health
 class ErrorDetail(BaseModel):
     field: str

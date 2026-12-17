@@ -1,0 +1,5 @@
+# Feeds read by `python -m fakenews.ingest.news`, one per line: Name | URL
+# Check a site's terms of use before adding it.
+BBC Hindi | https://feeds.bbci.co.uk/hindi/rss.xml
+BBC World | https://feeds.bbci.co.uk/news/world/rss.xml
+The Hindu | https://www.thehindu.com/news/national/feeder/default.rss

@@ -4,6 +4,7 @@ import { HealthBanner } from "@/components/HealthBanner";
 import { Button } from "@/components/ui/button";
 import { AboutPage } from "@/pages/AboutPage";
 import { CheckPage } from "@/pages/CheckPage";
+import { LatestPage } from "@/pages/LatestPage";
 
 const LANGS = [["en", "English"], ["hi", "हिन्दी"]] as const;
 
@@ -17,6 +18,7 @@ export function App() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex gap-4 text-sm">
           <NavLink to="/" end className={link}>{t("nav.check")}</NavLink>
+          <NavLink to="/latest" className={link}>{t("nav.latest")}</NavLink>
           <NavLink to="/about" className={link}>{t("nav.about")}</NavLink>
         </nav>
         <div role="group" aria-label={t("app.language")} className="flex gap-1">
@@ -35,6 +37,7 @@ export function App() {
       <main className="mt-6">
         <Routes>
           <Route path="/" element={<CheckPage />} />
+          <Route path="/latest" element={<LatestPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<p>{t("notFound")}</p>} />
         </Routes>

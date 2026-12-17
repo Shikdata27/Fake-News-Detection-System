@@ -20,9 +20,9 @@ must be present. The first API start downloads the retrieval and validation mode
 
 | What | Command | Needs running app | Result on 2026-12-18 |
 |---|---|---|---|
-| Backend | `.venv/bin/python -m pytest -p no:warnings` | No | 357 passed, 11 expected failures (about 2.5 min) |
+| Backend | `.venv/bin/python -m pytest -p no:warnings` | No | 362 passed, 11 expected failures (about 2.5 min) |
 | Frontend types | `npm --prefix frontend run typecheck` | No | pass |
-| Frontend components | `npm --prefix frontend test` | No | 9 passed |
+| Frontend components | `npm --prefix frontend test` | No | 10 passed |
 | Browser, desktop and mobile (API mocked) | `npm --prefix frontend run e2e` | No | 6 passed |
 | Smoke test, real API and models | `.venv/bin/python tests/smoke.py` | Yes | 7 checks passed |
 
