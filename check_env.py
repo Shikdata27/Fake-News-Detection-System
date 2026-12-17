@@ -9,7 +9,7 @@ checks = [
     ('requests', lambda: __import__('requests').__version__),
     ('bs4', lambda: __import__('bs4').__version__),
     ('plotly', lambda: __import__('plotly').__version__),
-    ('PyPDF2', lambda: __import__('PyPDF2').__version__),
+    ('pypdf', lambda: __import__('pypdf').__version__),
 ]
 
 print('Environment checks:')

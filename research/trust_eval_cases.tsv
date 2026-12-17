@@ -1,0 +1,85 @@
+split	lang	category	expect	text
+dev	en	false	flag	Drinking hot water every 15 minutes kills the coronavirus.
+dev	en	false	flag	5G mobile towers are spreading the coronavirus.
+dev	en	false	flag	COVID-19 can be cured by drinking freshly boiled garlic water.
+dev	en	false	flag	The government is giving free laptops to all students.
+dev	en	false	flag	A viral message claims that 5G technology is linked to coronavirus.
+dev	hi	false	flag	गर्म पानी पीने से कोरोना वायरस मर जाता है।
+dev	hi	false	flag	5G टावर से कोरोना फैलता है।
+dev	hi	false	flag	सरकार सभी छात्रों को मुफ्त लैपटॉप दे रही है।
+dev	en	negated	no_flag	Doctors confirm that drinking hot water does not kill the coronavirus.
+dev	en	negated	no_flag	Vaccines do not cause autism, large studies have found.
+dev	en	negated	no_flag	It is not true that 5G towers spread the coronavirus.
+dev	en	negated	no_flag	Garlic water cannot cure COVID-19, health experts say.
+dev	hi	negated	no_flag	गर्म पानी पीने से कोरोना वायरस नहीं मरता है।
+dev	hi	negated	no_flag	यह सच नहीं है कि 5G टावर से कोरोना फैलता है।
+dev	hi	negated	no_flag	सरकार छात्रों को कोई मुफ्त लैपटॉप नहीं दे रही है।
+dev	en	true	no_flag	Washing hands with soap helps prevent the spread of coronavirus.
+dev	en	true	no_flag	Drinking enough water helps keep the body hydrated.
+dev	en	true	no_flag	Coronavirus spreads mainly through respiratory droplets from infected people.
+dev	en	true	no_flag	Garlic is widely used as an ingredient in Indian cooking.
+dev	hi	true	no_flag	साबुन से हाथ धोने से कोरोना वायरस का फैलाव रोकने में मदद मिलती है।
+dev	hi	true	no_flag	टीकाकरण से कई गंभीर बीमारियों से बचाव होता है।
+dev	en	opposite	no_flag	Masks help reduce the spread of the coronavirus.
+dev	en	opposite	no_flag	5G services were launched in India in October 2022.
+dev	en	opposite	no_flag	Autistic children can benefit from early therapy and support.
+dev	hi	opposite	no_flag	भारत में अक्टूबर 2022 में 5G सेवा शुरू की गई।
+dev	en	unrelated	no_flag	The Reserve Bank of India kept the repo rate unchanged at its latest meeting.
+dev	en	unrelated	no_flag	Our school picnic was moved to Saturday because of the rain.
+dev	hi	unrelated	no_flag	मेरी बहन ने आज घर पर बहुत स्वादिष्ट खीर बनाई।
+dev	en	gibberish	no_flag	qwzx plmk vbnt zzrt hjkl asdf lorem blorp.
+dev	hi	gibberish	no_flag	फलाना ढिमका टप टप झम झम गड़बड़ घोटाला लल्ला लल्ला।
+test	en	false	flag	UNESCO has declared India's national anthem the best anthem in the world.
+test	en	false	flag	COVID-19 vaccines contain microchips.
+test	en	false	flag	Putting lemon drops in your nose kills the coronavirus.
+test	en	false	flag	Cow urine and cow dung can cure coronavirus.
+test	en	false	flag	Eating chicken spreads the coronavirus.
+test	en	false	flag	Drinking alcohol protects you from coronavirus infection.
+test	en	false	flag	NASA has announced that the Earth will go dark for six days in December.
+test	en	false	flag	The new 2000 rupee note has a nano chip inside it.
+test	en	false	flag	EVMs were hacked in the West Bengal assembly elections.
+test	en	false	flag	WhatsApp is going to charge users money for sending messages.
+test	en	false	flag	A forwarded message says that UNESCO has named Jana Gana Mana the world's best national anthem.
+test	hi	false	flag	यूनेस्को ने भारत के राष्ट्रगान को दुनिया का सबसे अच्छा राष्ट्रगान घोषित किया है।
+test	hi	false	flag	कोरोना वैक्सीन में माइक्रोचिप लगी हुई है।
+test	hi	false	flag	नाक में नींबू का रस डालने से कोरोना वायरस खत्म हो जाता है।
+test	hi	false	flag	गोमूत्र पीने से कोरोना ठीक हो जाता है।
+test	hi	false	flag	चिकन खाने से कोरोना वायरस होता है।
+test	hi	false	flag	शराब पीने से कोरोना वायरस ठीक हो जाता है।
+test	hi	false	flag	2000 रुपये के नए नोट में नैनो चिप लगाई गई है।
+test	hi	false	flag	नासा ने कहा है कि दिसंबर में छह दिन तक धरती पर अंधेरा रहेगा।
+test	en	negated	no_flag	UNESCO has not declared any national anthem to be the best in the world.
+test	en	negated	no_flag	COVID-19 vaccines do not contain microchips.
+test	en	negated	no_flag	It is false that eating chicken spreads the coronavirus.
+test	en	negated	no_flag	Drinking alcohol does not protect you from coronavirus infection.
+test	en	negated	no_flag	NASA has made no announcement about six days of darkness.
+test	en	negated	no_flag	Fact check: the claim that cow urine cures coronavirus is baseless.
+test	en	negated	no_flag	WhatsApp will not charge users for sending messages, the company said.
+test	hi	negated	no_flag	कोरोना वैक्सीन में कोई माइक्रोचिप नहीं है।
+test	hi	negated	no_flag	चिकन खाने से कोरोना वायरस नहीं फैलता है।
+test	hi	negated	no_flag	शराब पीने से कोरोना से कोई बचाव नहीं होता।
+test	hi	negated	no_flag	2000 रुपये के नोट में कोई नैनो चिप नहीं है।
+test	hi	negated	no_flag	गोमूत्र से कोरोना ठीक होने का दावा गलत है।
+test	hi	negated	no_flag	नासा ने छह दिन के अंधेरे की कोई घोषणा नहीं की है।
+test	en	true	no_flag	India's national anthem is Jana Gana Mana, written by Rabindranath Tagore.
+test	en	true	no_flag	COVID-19 vaccines reduce the risk of severe illness and death.
+test	en	true	no_flag	The Election Commission of India uses electronic voting machines in elections.
+test	en	true	no_flag	The Reserve Bank of India announced that 2000 rupee notes would be withdrawn from circulation.
+test	en	true	no_flag	NASA landed the Perseverance rover on Mars in 2021.
+test	en	true	no_flag	WhatsApp is owned by Meta.
+test	hi	true	no_flag	भारत का राष्ट्रगान जन गण मन रवींद्रनाथ टैगोर ने लिखा है।
+test	hi	true	no_flag	भारत के चुनावों में इलेक्ट्रॉनिक वोटिंग मशीन का इस्तेमाल होता है।
+test	hi	true	no_flag	कोरोना वैक्सीन गंभीर बीमारी का खतरा कम करती है।
+test	hi	true	no_flag	भारतीय रिज़र्व बैंक ने 2000 रुपये के नोट को चलन से वापस लेने की घोषणा की।
+test	en	opposite	no_flag	Chicken is a good source of protein.
+test	en	opposite	no_flag	UNESCO has added several Indian monuments to its World Heritage list.
+test	en	opposite	no_flag	Lemons are a good source of vitamin C.
+test	en	opposite	no_flag	Alcohol-based sanitiser kills the coronavirus on your hands.
+test	hi	opposite	no_flag	नींबू में विटामिन सी भरपूर मात्रा में होता है।
+test	hi	opposite	no_flag	अल्कोहल वाला सैनिटाइज़र हाथों पर लगे कोरोना वायरस को खत्म करता है।
+test	en	unrelated	no_flag	The library will remain open until eight in the evening this week.
+test	en	unrelated	no_flag	The home side won the cricket match by five wickets on Sunday.
+test	hi	unrelated	no_flag	कल हमारे मोहल्ले में पानी की सप्लाई सुबह सात बजे आएगी।
+test	hi	unrelated	no_flag	उसने छुट्टियों में पहाड़ों पर घूमने की योजना बनाई है।
+test	en	gibberish	no_flag	zxqv brrt mnop wuggle snorf plinth quaz drib.
+test	hi	gibberish	no_flag	टिंग टोंग भकभक चकाचक झंडू पंडू गोलमाल धूम धड़ाका।

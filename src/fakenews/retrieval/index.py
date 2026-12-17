@@ -9,9 +9,11 @@ Search : cosine similarity (embeddings are L2-normalised -> dot product), brute 
 """
 from __future__ import annotations
 
+import hashlib
 import sys
 import time
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -82,9 +84,20 @@ def build_index(out: Path = INDEX_DIR, limit: int | None = None) -> Path:
 
 class ClaimIndex:
     def __init__(self, path: Path = INDEX_DIR):
+        self.path = path
         self.emb = np.load(path / "embeddings.npy").astype("float32")
         self.meta = pd.read_parquet(path / "meta.parquet")
         self._model = None
+
+    @cached_property
+    def index_id(self) -> str:
+        """Short hash of the index files, so a result can be tied to the data that produced it."""
+        digest = hashlib.sha256()
+        for name in ("embeddings.npy", "meta.parquet"):
+            with open(self.path / name, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    digest.update(chunk)
+        return digest.hexdigest()[:16]
 
     def embed_query(self, text: str) -> np.ndarray:
         if self._model is None:

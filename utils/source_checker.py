@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 trusted_sources = {
     "bbc.com": 95,
     "reuters.com": 96,
@@ -13,8 +15,11 @@ trusted_sources = {
 
 def get_source_score(url):
 
-    for source in trusted_sources:
-        if source in url:
-            return trusted_sources[source]
+    # compare the host name, not any substring: "bbc.com.evil.site" is not the BBC
+    host = (urlparse(url if "//" in url else "//" + url).hostname or "").lower().rstrip(".")
+
+    for source, score in trusted_sources.items():
+        if host == source or host.endswith("." + source):
+            return score
 
     return 40

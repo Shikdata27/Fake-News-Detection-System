@@ -1,0 +1,1069 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fake News Verification API",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "summary": "Verify",
+        "operationId": "verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify/pdf": {
+      "post": {
+        "summary": "Verify Pdf",
+        "operationId": "verifyPdf",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verifyPdf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_verifyPdf": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A PDF of at most 5 MB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_verifyPdf"
+      },
+      "ComponentStatus": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "title": "ComponentStatus"
+      },
+      "Components": {
+        "properties": {
+          "index": {
+            "$ref": "#/components/schemas/IndexStatus"
+          },
+          "validator": {
+            "$ref": "#/components/schemas/ComponentStatus"
+          },
+          "style_classifier": {
+            "$ref": "#/components/schemas/ComponentStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "validator",
+          "style_classifier"
+        ],
+        "title": "Components"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "request_id",
+          "details"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "invalid_request",
+          "input_too_long",
+          "payload_too_large",
+          "url_not_allowed",
+          "url_unreachable",
+          "url_not_article",
+          "unsupported_file_type",
+          "pdf_unreadable",
+          "pdf_no_text",
+          "not_found",
+          "method_not_allowed",
+          "rate_limited",
+          "internal_error",
+          "service_not_ready"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "problem"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "FactCheck": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating",
+            "description": "The publisher's own words"
+          },
+          "rating_class": {
+            "$ref": "#/components/schemas/RatingClass"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On",
+            "description": "YYYY-MM-DD"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "rating",
+          "rating_class",
+          "publisher",
+          "url",
+          "language",
+          "published_on"
+        ],
+        "title": "FactCheck",
+        "description": "What the publisher wrote. Third-party text: never render it as markup."
+      },
+      "FactCheckEvidence": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "fact_check",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchType"
+          },
+          "counts_toward_verdict": {
+            "type": "boolean",
+            "title": "Counts Toward Verdict"
+          },
+          "matched_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Text",
+            "description": "The user's sentence; only for `same_wording`"
+          },
+          "fact_check": {
+            "$ref": "#/components/schemas/FactCheck"
+          },
+          "model_scores": {
+            "$ref": "#/components/schemas/ModelScores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "match",
+          "counts_toward_verdict",
+          "matched_text",
+          "fact_check",
+          "model_scores"
+        ],
+        "title": "FactCheckEvidence"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "components": {
+            "$ref": "#/components/schemas/Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "components"
+        ],
+        "title": "HealthResponse",
+        "description": "`degraded`: answers, but cannot give verdicts. `unavailable` (HTTP 503): cannot answer."
+      },
+      "IndexStatus": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ready",
+          "size",
+          "id"
+        ],
+        "title": "IndexStatus"
+      },
+      "InputInfo": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/InputType"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "description": "Detected ISO 639-1 code, or `und`"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "Only the first part of a long page or PDF was checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "language",
+          "url",
+          "title",
+          "truncated"
+        ],
+        "title": "InputInfo"
+      },
+      "InputType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "url",
+          "pdf"
+        ],
+        "title": "InputType"
+      },
+      "MatchType": {
+        "type": "string",
+        "enum": [
+          "same_wording",
+          "possibly_related",
+          "may_contradict",
+          "unclear",
+          "related_topic",
+          "not_checked"
+        ],
+        "title": "MatchType"
+      },
+      "Meta": {
+        "properties": {
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms"
+          },
+          "app_version": {
+            "type": "string",
+            "title": "App Version"
+          },
+          "index_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Id",
+            "description": "Hash of the fact-check index files"
+          },
+          "index_size": {
+            "type": "integer",
+            "title": "Index Size"
+          },
+          "retrieval_model": {
+            "type": "string",
+            "title": "Retrieval Model"
+          },
+          "nli_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nli Model"
+          },
+          "nli_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nli Revision"
+          },
+          "classifier_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classifier Id",
+            "description": "Hash of the style classifier file"
+          }
+        },
+        "type": "object",
+        "required": [
+          "latency_ms",
+          "app_version",
+          "index_id",
+          "index_size",
+          "retrieval_model",
+          "nli_model",
+          "nli_revision",
+          "classifier_id"
+        ],
+        "title": "Meta",
+        "description": "Enough to tie a result to the code, data and models that produced it."
+      },
+      "ModelScores": {
+        "properties": {
+          "similarity": {
+            "type": "number",
+            "title": "Similarity",
+            "description": "Topic similarity of the retrieval model"
+          },
+          "agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement"
+          },
+          "contradiction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contradiction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "similarity",
+          "agreement",
+          "contradiction"
+        ],
+        "title": "ModelScores",
+        "description": "Raw model outputs for research and debugging. None of them is a probability of truth."
+      },
+      "RatingClass": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true",
+          "mixed",
+          "unrated"
+        ],
+        "title": "RatingClass"
+      },
+      "ReasonCode": {
+        "type": "string",
+        "enum": [
+          "same_wording",
+          "possible_match",
+          "denial_detected",
+          "conflicting_text",
+          "says_opposite",
+          "rating_unclear",
+          "not_confirmed",
+          "no_candidates",
+          "validator_unavailable"
+        ],
+        "title": "ReasonCode"
+      },
+      "ResponseWarning": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/WarningCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ResponseWarning"
+      },
+      "Signals": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "writing_style": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StyleScored"
+              },
+              {
+                "$ref": "#/components/schemas/StyleUnavailable"
+              }
+            ],
+            "title": "Writing Style",
+            "discriminator": {
+              "propertyName": "status",
+              "mapping": {
+                "scored": "#/components/schemas/StyleScored",
+                "unavailable": "#/components/schemas/StyleUnavailable"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "writing_style"
+        ],
+        "title": "Signals",
+        "description": "Context only. These never decide the verdict."
+      },
+      "SourceLabel": {
+        "type": "string",
+        "enum": [
+          "trusted",
+          "flagged",
+          "unknown",
+          "fact_checker",
+          "invalid"
+        ],
+        "title": "SourceLabel"
+      },
+      "SourceSignal": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "label": {
+            "$ref": "#/components/schemas/SourceLabel"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "label",
+          "score",
+          "note"
+        ],
+        "title": "SourceSignal",
+        "description": "Reputation of the publisher's host. Says nothing about one article."
+      },
+      "StyleBand": {
+        "type": "string",
+        "enum": [
+          "low",
+          "uncertain",
+          "elevated"
+        ],
+        "title": "StyleBand"
+      },
+      "StyleScored": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "scored",
+            "title": "Status"
+          },
+          "band": {
+            "$ref": "#/components/schemas/StyleBand"
+          },
+          "style_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Style Score",
+            "description": "Writing style, not a probability of falsehood"
+          },
+          "toward_fake": {
+            "items": {
+              "$ref": "#/components/schemas/StyleTerm"
+            },
+            "type": "array",
+            "title": "Toward Fake"
+          },
+          "toward_credible": {
+            "items": {
+              "$ref": "#/components/schemas/StyleTerm"
+            },
+            "type": "array",
+            "title": "Toward Credible"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "band",
+          "style_score",
+          "toward_fake",
+          "toward_credible",
+          "note"
+        ],
+        "title": "StyleScored"
+      },
+      "StyleTerm": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "weight"
+        ],
+        "title": "StyleTerm"
+      },
+      "StyleUnavailable": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable",
+            "title": "Status"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StyleUnavailableReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "StyleUnavailable"
+      },
+      "StyleUnavailableReason": {
+        "type": "string",
+        "enum": [
+          "classifier_missing",
+          "text_too_short",
+          "style_unsupported_language",
+          "style_unrecognised_text"
+        ],
+        "title": "StyleUnavailableReason"
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "rated_false",
+          "rated_true",
+          "ratings_conflict",
+          "none"
+        ],
+        "title": "Verdict",
+        "description": "What the system asserts. `none` means no verdict, not \"true\"."
+      },
+      "VerifyRequest": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "title": "VerifyRequest",
+        "description": "`text`, `url` or both. With both, `text` is checked and `url` only rates the source."
+      },
+      "VerifyResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReasonCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "English. Clients should translate from `verdict` and `reason`"
+          },
+          "input": {
+            "$ref": "#/components/schemas/InputInfo"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckEvidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/Signals"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ResponseWarning"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "request_id",
+          "verdict",
+          "reason",
+          "message",
+          "input",
+          "evidence",
+          "signals",
+          "warnings",
+          "meta"
+        ],
+        "title": "VerifyResponse"
+      },
+      "WarningCode": {
+        "type": "string",
+        "enum": [
+          "coverage",
+          "validator_unavailable",
+          "fact_checker_site",
+          "style_elevated",
+          "classifier_missing",
+          "text_too_short",
+          "style_unsupported_language",
+          "style_unrecognised_text"
+        ],
+        "title": "WarningCode"
+      }
+    }
+  }
+}

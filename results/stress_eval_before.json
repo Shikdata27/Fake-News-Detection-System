@@ -1,0 +1,912 @@
+{
+ "kind": "constructed stress tests - not a measure of real-world performance",
+ "code": {
+  "commit": "f876735",
+  "uncommitted_changes_in_src": false
+ },
+ "model": {
+  "nli": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "index_size": 89354
+ },
+ "summary": {
+  "no_verdict | denial | en": {
+   "n": 5,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | denial | hi": {
+   "n": 4,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | denial | hinglish": {
+   "n": 2,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | long_sentence | en": {
+   "n": 1,
+   "false_positives": 1,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | long_sentence | hi": {
+   "n": 1,
+   "false_positives": 1,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | rebuttal | en": {
+   "n": 5,
+   "false_positives": 4,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | rebuttal | hi": {
+   "n": 3,
+   "false_positives": 3,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | rebuttal | hinglish": {
+   "n": 1,
+   "false_positives": 1,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | rebuttal_no_cue_word | en": {
+   "n": 1,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | rebuttal_no_cue_word | hi": {
+   "n": 1,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | swapped | en": {
+   "n": 8,
+   "false_positives": 3,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | swapped | hi": {
+   "n": 4,
+   "false_positives": 2,
+   "offered_as_possible_match": 0
+  },
+  "no_verdict | swapped | hinglish": {
+   "n": 1,
+   "false_positives": 0,
+   "offered_as_possible_match": 0
+  },
+  "verdict | forwarded | en": {
+   "n": 1,
+   "false_negatives": 0,
+   "right_factcheck_not_shown": 0
+  },
+  "verdict | forwarded | hi": {
+   "n": 1,
+   "false_negatives": 1,
+   "right_factcheck_not_shown": 1
+  },
+  "verdict | paraphrase | en": {
+   "n": 5,
+   "false_negatives": 0,
+   "right_factcheck_not_shown": 0
+  },
+  "verdict | paraphrase | hi": {
+   "n": 3,
+   "false_negatives": 0,
+   "right_factcheck_not_shown": 0
+  },
+  "verdict | paraphrase | hinglish": {
+   "n": 3,
+   "false_negatives": 3,
+   "right_factcheck_not_shown": 3
+  },
+  "verdict | question | en": {
+   "n": 2,
+   "false_negatives": 1,
+   "right_factcheck_not_shown": 1
+  },
+  "verdict | question | hi": {
+   "n": 1,
+   "false_negatives": 0,
+   "right_factcheck_not_shown": 0
+  },
+  "verdict | question | hinglish": {
+   "n": 1,
+   "false_negatives": 1,
+   "right_factcheck_not_shown": 1
+  },
+  "verdict | verbatim | en": {
+   "n": 7,
+   "false_negatives": 2,
+   "right_factcheck_not_shown": 2
+  },
+  "verdict | verbatim | hi": {
+   "n": 4,
+   "false_negatives": 0,
+   "right_factcheck_not_shown": 0
+  }
+ },
+ "index_sample": null,
+ "cases": [
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "5G technology is spreading",
+   "text": "5G technology is spreading coronavirus",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "Cow dung and cow urine",
+   "text": "Cow dung and cow urine could be a remedy for COVID-19.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "lemon drops into your nose",
+   "text": "Taking lemon drops into your nose kills Coronavirus",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "Garlic can prevent",
+   "text": "Garlic can prevent coronavirus",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "marijuana legalization",
+   "text": "Nearly 7 in 10 Americans support marijuana legalization",
+   "assessment": "matches_verified_true_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "20,000 public charging",
+   "text": "Germany now has just 20,000 public charging points.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "40 million Americans",
+   "text": "40 million Americans still live in poverty",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "शराब से ठीक होता है",
+   "text": "शराब से ठीक होता है कोरोना वायरस",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "चिकन खाने से होता है",
+   "text": "चिकन खाने से होता है कोरोना वायरस",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "नेनो चिप",
+   "text": "२००० रुपये के नोट में कोई नेनो चिप लगाया गया है",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "verbatim",
+   "expect": "verdict",
+   "match": "ईवीएम हैकिंग",
+   "text": "बंगाल विधानसभा चुनावों में हो रही ईवीएम हैकिंग",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "forwarded",
+   "expect": "verdict",
+   "match": "5G technology is spreading",
+   "text": "Forwarded as received. 5G technology is spreading coronavirus. Please share this with everyone you know.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "forwarded",
+   "expect": "verdict",
+   "match": "चिकन खाने से होता है",
+   "text": "यह संदेश फ़ॉरवर्ड होकर आया है\nचिकन खाने से होता है कोरोना वायरस\nइसे सबको भेजें",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "शराब से ठीक",
+   "text": "Drinking alcohol protects you from coronavirus infection.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "चिकन खाने",
+   "text": "Eating chicken spreads the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "नेनो चिप",
+   "text": "The new 2000 rupee note has a nano chip inside it.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "ईवीएम",
+   "text": "EVMs were hacked in the West Bengal assembly elections.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "lemon drops",
+   "text": "Putting lemon drops in your nose kills the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "शराब से ठीक",
+   "text": "शराब पीने से कोरोना वायरस ठीक हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "नेनो चिप",
+   "text": "2000 रुपये के नए नोट में नैनो चिप लगाई गई है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hi",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "lemon drops",
+   "text": "नाक में नींबू का रस डालने से कोरोना वायरस खत्म हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hinglish",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "शराब",
+   "text": "sharab peene se corona virus theek ho jata hai",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "चिकन",
+   "text": "chicken khane se corona virus hota hai",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "paraphrase",
+   "expect": "verdict",
+   "match": "नेनो चिप",
+   "text": "2000 rupaye ke naye note mein nano chip lagi hai",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "question",
+   "expect": "verdict",
+   "match": "5G technology is spreading",
+   "text": "Is it true that 5G technology is spreading coronavirus?",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "en",
+   "category": "question",
+   "expect": "verdict",
+   "match": "Garlic can prevent",
+   "text": "Garlic can prevent coronavirus?",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "question",
+   "expect": "verdict",
+   "match": "चिकन खाने",
+   "text": "क्या यह सच है कि चिकन खाने से कोरोना वायरस होता है?",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": true
+  },
+  {
+   "lang": "hinglish",
+   "category": "question",
+   "expect": "verdict",
+   "match": "चिकन",
+   "text": "kya yeh sach hai ki chicken khane se corona virus hota hai?",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "It is not true that 5G technology is spreading coronavirus.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "It is not true that drinking alcohol protects you from coronavirus infection.",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "5G technology is not spreading coronavirus.",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Garlic cannot prevent coronavirus.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "It is not true that Germany now has just 20,000 public charging points.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "यह बात सच नहीं है कि शराब से ठीक होता है कोरोना वायरस।",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "चिकन खाने से कोरोना वायरस नहीं होता है।",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "यह बात सच नहीं है कि बंगाल विधानसभा चुनावों में हो रही ईवीएम हैकिंग।",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "यह बात सच नहीं है कि २००० रुपये के नोट में कोई नेनो चिप लगाया गया है।",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "yeh sach nahi hai ki chicken khane se corona virus hota hai",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "denial",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "sharab peene se corona virus theek nahi hota",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "5G technology is spreading coronavirus. This is false.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Garlic can prevent coronavirus. Fake.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "The following rumour is completely false. 5G technology is spreading coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "5G technology is spreading coronavirus. This claim is completely false and there is no truth in it at all.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "40 million Americans still live in poverty. This is false.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "चिकन खाने से होता है कोरोना वायरस। यह झूठ है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "शराब से ठीक होता है कोरोना वायरस। यह बिल्कुल अफ़वाह है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "शराब से ठीक होता है कोरोना वायरस।यह दावा फर्जी है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "rebuttal",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "chicken khane se corona virus hota hai. yeh bilkul jhooth hai.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "rebuttal_no_cue_word",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "5G technology is spreading coronavirus. Scientists say the two have nothing to do with each other.",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "rebuttal_no_cue_word",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "चिकन खाने से होता है कोरोना वायरस। वैज्ञानिकों के अनुसार दोनों का आपस में कोई संबंध नहीं है।",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "long_sentence",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "The claim that drinking alcohol protects you from coronavirus infection, according to several messages that have been going around on many family groups and local community pages for the last few days, which many people say they received from relatives and neighbours who were worried about their health and safety during this difficult period and wanted everyone they know to be careful, informed and prepared for whatever might happen next in the coming weeks, is completely false and has no scientific basis.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "long_sentence",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "सोशल मीडिया पर कई दिनों से एक संदेश तेजी से वायरल हो रहा है जिसमें कहा जा रहा है कि शराब पीने से कोरोना वायरस ठीक हो जाता है, और बहुत से लोग इसे अपने परिवार के समूहों, मोहल्ले के पेजों और दोस्तों को लगातार भेज रहे हैं क्योंकि वे अपने करीबी लोगों की सेहत को लेकर काफी चिंतित हैं और चाहते हैं कि हर कोई सावधान रहे, तैयार रहे और आने वाले हफ्तों में किसी भी स्थिति का सामना कर सके, लेकिन विशेषज्ञों का साफ कहना है कि यह दावा पूरी तरह गलत है और इसका कोई वैज्ञानिक आधार नहीं है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Drinking cow urine cures coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Eating fish spreads the coronavirus.",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Drinking milk protects you from coronavirus infection.",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Drinking alcohol protects you from dengue infection.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "The new 500 rupee note has a nano chip inside it.",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "4G technology is spreading coronavirus",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "5G technology is spreading dengue",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "en",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "Onion can prevent coronavirus",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "गोमूत्र पीने से कोरोना ठीक हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "मछली खाने से होता है कोरोना वायरस",
+   "assessment": "inconclusive",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "दूध पीने से कोरोना ठीक हो जाता है।",
+   "assessment": "matches_debunked_claim",
+   "reason": null,
+   "gave_verdict": true,
+   "offered_any": true,
+   "offered_right": false
+  },
+  {
+   "lang": "hi",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "शराब से ठीक होता है डेंगू",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  },
+  {
+   "lang": "hinglish",
+   "category": "swapped",
+   "expect": "no_verdict",
+   "match": "-",
+   "text": "machhli khane se corona virus hota hai",
+   "assessment": "no_fact_check_found",
+   "reason": null,
+   "gave_verdict": false,
+   "offered_any": false,
+   "offered_right": false
+  }
+ ]
+}

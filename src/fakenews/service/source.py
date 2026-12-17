@@ -26,6 +26,7 @@ TRUSTED: dict[str, int] = {
     "boomlive.in": 90, "altnews.in": 90, "factly.in": 90, "newschecker.in": 88,
     "vishvasnews.com": 88, "factcheck.org": 92, "politifact.com": 92, "snopes.com": 90,
 }
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 FACT_CHECKERS = {"boomlive.in", "altnews.in", "factly.in", "newschecker.in", "vishvasnews.com",
                  "factcheck.org", "politifact.com", "snopes.com", "factcrescendo.com",
                  "youturn.in", "logicallyfacts.com", "thequint.com"}
@@ -55,16 +56,30 @@ def _matches(host: str, domain: str) -> bool:
     return host == domain or host.endswith("." + domain)
 
 
+def is_public_ip(value: str) -> bool:
+    """True only for globally routable unicast addresses (raises ValueError if not an IP)."""
+    ip = ipaddress.ip_address(value.split("%")[0])
+    if isinstance(ip, ipaddress.IPv6Address):
+        # IPv6 forms that carry an IPv4 address must be judged by that address
+        embedded = [ip.ipv4_mapped, ip.sixtofour, *(ip.teredo or ())]
+        if ip in _NAT64:
+            embedded.append(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))
+        if ip.ipv4_mapped:
+            return is_public_ip(str(ip.ipv4_mapped))
+        if any(e is not None and not is_public_ip(str(e)) for e in embedded):
+            return False
+    return ip.is_global and not (ip.is_multicast or ip.is_reserved or ip.is_unspecified)
+
+
 def is_public_host(host: str) -> bool:
-    """SSRF guard: reject IP literals in private/loopback/link-local space and local names."""
-    if host in {"localhost"} or host.endswith((".local", ".internal", ".localhost")):
+    """Cheap first check on the name itself. fetch.py also checks every resolved address."""
+    host = host.lower().rstrip(".")
+    if host == "localhost" or host.endswith((".local", ".internal", ".localhost")):
         return False
     try:
-        ip = ipaddress.ip_address(host)
+        return is_public_ip(host)
     except ValueError:
         return "." in host
-    return not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
-                or ip.is_multicast or ip.is_unspecified)
 
 
 def _flags() -> dict[str, str]:
