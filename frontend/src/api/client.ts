@@ -55,6 +55,17 @@ export async function verify(input: Submission): Promise<VerifyResponse> {
   }));
 }
 
+export type LatestItem = S["LatestItem"];
+
+export async function latest(signal?: AbortSignal): Promise<LatestItem[]> {
+  const res = await send("/v1/latest", { signal });
+  const body = await res.json().catch(() => null);
+  if (res.ok && Array.isArray(body?.items)) return body.items as LatestItem[];
+  const error = (body as S["ErrorResponse"] | null)?.error;
+  if (error) throw new ApiError(error.code, error.message, error.request_id);
+  throw new ApiError("unexpected", `Unexpected response (HTTP ${res.status}).`);
+}
+
 /** 503 still carries a health body, so it is a result and not an error. */
 export async function health(signal?: AbortSignal): Promise<HealthResponse> {
   const res = await send("/health", { signal });

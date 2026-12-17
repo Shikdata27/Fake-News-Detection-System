@@ -17,10 +17,11 @@ import time
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, File, Request, Response, UploadFile
+from fastapi import APIRouter, FastAPI, File, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from fakenews import __version__
+from fakenews.ingest import news
 from fakenews.retrieval.index import MODEL_NAME as RETRIEVAL_MODEL
 from fakenews.service import schemas as s
 from fakenews.service.contract import to_response
@@ -85,13 +86,14 @@ def _rate_limit(request: Request) -> None:
     _hits[ip] = q
 
 
-def _meta(verifier: Verifier, started: float) -> s.Meta:
+def build_meta(verifier: Verifier, started: float) -> s.Meta:
+    classifier_id = _state.get("classifier_id") or _file_id(MODEL_FILE)
     return s.Meta(
         latency_ms=int((time.time() - started) * 1000), app_version=__version__,
         index_id=getattr(verifier.index, "index_id", None), index_size=len(verifier.index.meta),
         retrieval_model=RETRIEVAL_MODEL, nli_model=getattr(verifier.scorer, "model_name", None),
         nli_revision=getattr(verifier.scorer, "revision", None),
-        classifier_id=_state.get("classifier_id") if verifier.model is not None else None)
+        classifier_id=classifier_id if verifier.model is not None else None)
 
 
 def respond(request: Request, verifier: Verifier, text: str, *, input_type: s.InputType,
@@ -99,7 +101,7 @@ def respond(request: Request, verifier: Verifier, text: str, *, input_type: s.In
     started = time.time()
     result = verifier.verify(text, url=url, title=title)
     return to_response(result, request_id=request_id(request), input_type=input_type, url=url,
-                       title=title, truncated=truncated, meta=_meta(verifier, started))
+                       title=title, truncated=truncated, meta=build_meta(verifier, started))
 
 
 def errors(*statuses: int) -> dict:
@@ -153,6 +155,13 @@ def verify_pdf(request: Request, file: Annotated[UploadFile, File(description="A
     except PdfError as e:
         raise ApiError(e.code, str(e)) from e
     return respond(request, v, text, input_type=s.InputType.pdf, truncated=truncated)
+
+
+@router.get("/v1/latest", response_model=s.LatestResponse, operation_id="latest",
+            responses=errors(422, 429, 500))
+def latest_articles(request: Request, limit: Annotated[int, Query(ge=1, le=50)] = 20):
+    _rate_limit(request)
+    return s.LatestResponse(items=news.latest(limit, news.DB))
 
 
 def create_app(cors_origins: list[str] | None = None) -> FastAPI:

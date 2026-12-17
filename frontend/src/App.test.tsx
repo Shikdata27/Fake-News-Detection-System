@@ -110,3 +110,20 @@ describe("language", () => {
     expect(document.documentElement.lang).toBe("hi");
   });
 });
+
+describe("latest news", () => {
+  it("lists checked articles without calling a sentence match a verdict on the article", async () => {
+    const item = { url: "https://example.org/a", source: "Example", title: "A headline",
+      published_on: null, checked_at: "2026-12-18T10:00:00+00:00", result: ratedFalse };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      json(url === "/health" ? ok : { items: [item] })));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/latest"]}><App /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole("link", { name: "A headline" })).toBeInTheDocument();
+    expect(screen.getByText(en.latest.verdict.rated_false)).toBeInTheDocument();
+  });
+});

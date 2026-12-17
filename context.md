@@ -155,8 +155,8 @@ Not in git: models/ (claim_index, credibility.joblib, source_flags.json), data/ 
 | 0. Safety | Back up untracked files, tag the commit | Done (backup: `C:\Users\Lenovo\Desktop\fnd-backup-phase0-2026-12-16`, 2.2 GB, on Windows; tag `pre-phase1-2026-12-16` was local to the Windows repo) |
 | 1. Trust | NLI validation, strict verdicts, SSRF fix | Done |
 | 2. API | Typed contract, PDF endpoint, CORS, errors | Done, merged |
-| **3. React** | `frontend/` beside `src/`: React + TypeScript + Vite, TanStack Query, React Router, Tailwind + shadcn/ui, react-i18next, `openapi-typescript`, Vitest / Testing Library / Playwright | **Built on `phase-3-react`, uncommitted, awaiting review.** Tested against a mocked API only |
-| 4. Real-time | Feed ingestion and incremental index updates | Not started |
+| **3. React** | `frontend/` beside `src/`: React + TypeScript + Vite, TanStack Query, React Router, Tailwind + shadcn/ui, react-i18next, `openapi-typescript`, Vitest / Testing Library / Playwright | Done, merged as PR #3 |
+| 4. Real-time | `fakenews.ingest`: Data Commons fact-check feed into the index, RSS articles through the verifier, `GET /v1/latest`, Latest page (docs/LIVE_DATA.md) | **Built on `phase-4-realtime`, uncommitted, awaiting review** |
 | 5. Deploy | Docker build, authentication, logging, monitoring, staging | Not started |
 | 6. Retire | Archive both Streamlit UIs | Not started |
 
@@ -194,3 +194,4 @@ Not in git: models/ (claim_index, credibility.joblib, source_flags.json), data/ 
 - **Pickle safety:** load only your own pickle files.
 - **Git LFS:** the old repo had a Git LFS pre-push hook, but the project does not use LFS.
 - **Linux setup (2026-12-18):** Node 26 is in `~/.local/opt`. `python3-venv` is not installed, so `python3 -m venv` cannot add pip (`sudo apt install python3.12-venv`). No working Python environment exists yet.
+- **Index update (2026-12-18):** 89,354 → 99,221 fact-checks. The old index is frozen in `models/claim_index_original/`; the saved `results/*.json` were measured on it. Stress and trust results were unchanged on the new index. Trust recall under the strict rule is 0/19 (the saved `trust_eval_after.json` predates that rule).

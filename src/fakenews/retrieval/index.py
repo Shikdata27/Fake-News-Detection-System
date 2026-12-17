@@ -53,31 +53,41 @@ def _encode(model, texts: list[str], prefix: str, batch_size: int = 128) -> np.n
                         normalize_embeddings=True, show_progress_bar=False).astype("float16")
 
 
-def build_index(out: Path = INDEX_DIR, limit: int | None = None) -> Path:
-    out.mkdir(parents=True, exist_ok=True)
-    df = claimreview_raw()
-    df["claim"] = df["claimText"].fillna("").map(normalize)
+def prepare(df: pd.DataFrame) -> pd.DataFrame:
+    """Raw ClaimReview columns -> index metadata. Used by the full build and by updates."""
+    claim = df["claimText"].fillna("").map(normalize)
+    df = df.assign(claim=claim)
     df = df[df["claim"].str.len() >= 15].drop_duplicates(["claim", "reviewURL"]).reset_index(drop=True)
-    if limit:
-        df = df.head(limit)
-    df["verdict"] = df["reviewRating"].map(normalise_rating)
-    df["lang"] = df["claim"].map(detect_lang)
-    meta = pd.DataFrame({
-        "claim": df["claim"], "rating": df["reviewRating"].fillna(""), "verdict": df["verdict"],
-        "publisher": df["publisher"].fillna(""), "url": df["reviewURL"].fillna(""),
-        "lang": df["lang"], "date": df["reviewDatePublished"].fillna("").astype(str),
+    publisher = df["reviewURL"].str.extract(r"https?://(?:www\.)?([^/]+)")[0]
+    return pd.DataFrame({
+        "claim": df["claim"], "rating": df["reviewRating"].fillna(""),
+        "verdict": df["reviewRating"].map(normalise_rating),
+        "publisher": publisher.fillna(""), "url": df["reviewURL"].fillna(""),
+        "lang": df["claim"].map(detect_lang),
+        "date": df["reviewDatePublished"].fillna("").astype(str),
     })
+
+
+def embed_passages(model, claims: pd.Series) -> np.ndarray:
     # length-sorted batches avoid padding waste
-    order = np.argsort(meta["claim"].str.len().values)
-    model = _model()
-    emb = np.zeros((len(meta), model.get_sentence_embedding_dimension()), dtype="float16")
+    order = np.argsort(claims.str.len().values)
+    emb = np.zeros((len(claims), model.get_sentence_embedding_dimension()), dtype="float16")
     t0, B = time.time(), 4096
     for s in range(0, len(order), B):
         idx = order[s:s + B]
-        emb[idx] = _encode(model, meta["claim"].iloc[idx].tolist(), "passage: ")
+        emb[idx] = _encode(model, claims.iloc[idx].tolist(), "passage: ")
         done = min(s + B, len(order))
         print(f"  {done:,}/{len(order):,}  {time.time() - t0:.0f}s", flush=True)
-    np.save(out / "embeddings.npy", emb)
+    return emb
+
+
+def build_index(out: Path = INDEX_DIR, limit: int | None = None) -> Path:
+    out.mkdir(parents=True, exist_ok=True)
+    df = claimreview_raw()
+    if limit:
+        df = df.head(limit)
+    meta = prepare(df)
+    np.save(out / "embeddings.npy", embed_passages(_model(), meta["claim"]))
     meta.to_parquet(out / "meta.parquet")
     return out
 
@@ -87,6 +97,8 @@ class ClaimIndex:
         self.path = path
         self.emb = np.load(path / "embeddings.npy").astype("float32")
         self.meta = pd.read_parquet(path / "meta.parquet")
+        if len(self.meta) != len(self.emb):   # an interrupted update must not mix up claims
+            raise ValueError(f"index files in {path} do not match; restore them from {path}/previous")
         self._model = None
 
     @cached_property

@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Articles */
+        get: operations["latest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -196,6 +213,37 @@ export interface components {
          * @enum {string}
          */
         InputType: "text" | "url" | "pdf";
+        /**
+         * LatestItem
+         * @description An article from a feed, checked when it was collected.
+         */
+        LatestItem: {
+            /** Url */
+            url: string;
+            /**
+             * Source
+             * @description Name of the feed
+             */
+            source: string;
+            /** Title */
+            title: string;
+            /**
+             * Published On
+             * @description YYYY-MM-DD, as the feed says
+             */
+            published_on: string | null;
+            /**
+             * Checked At
+             * @description UTC, ISO 8601
+             */
+            checked_at: string;
+            result: components["schemas"]["VerifyResponse"];
+        };
+        /** LatestResponse */
+        LatestResponse: {
+            /** Items */
+            items: components["schemas"]["LatestItem"][];
+        };
         /**
          * MatchType
          * @enum {string}
@@ -563,6 +611,55 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    latest: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

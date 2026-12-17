@@ -6,7 +6,8 @@
   },
   "nav": {
     "check": "Check",
-    "about": "Limits"
+    "about": "Limits",
+    "latest": "Latest news"
   },
   "health": {
     "degraded": "The validation model is not working, so no verdict can be given right now.",
@@ -150,5 +151,19 @@
     "style": "The writing-style signal is weak on unseen publishers (about 0.70 AUROC in our tests) and can only raise a flag.",
     "source": "Source reputation says nothing about a single article."
   },
-  "notFound": "Page not found."
+  "notFound": "Page not found.",
+  "latest": {
+    "title": "Recently checked news",
+    "note": "Articles from news feeds, matched against fact-checks automatically. A match is about one sentence, which the article may only be quoting. Read both before drawing any conclusion.",
+    "empty": "No articles have been checked yet.",
+    "loading": "Loading…",
+    "checked": "Checked {{when}}",
+    "details": "Show fact-checks ({{count}})",
+    "verdict": {
+      "rated_false": "A sentence here matches a claim that a fact-check rated false",
+      "rated_true": "A sentence here matches a claim that a fact-check rated true",
+      "ratings_conflict": "A sentence here matches a claim with conflicting fact-checks"
+    },
+    "none": "No verdict. This does not mean the article is true."
+  }
 }
